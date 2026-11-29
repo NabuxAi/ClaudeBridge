@@ -15,7 +15,7 @@ export default function PanelAuthority({ level }) {
     document.addEventListener('keydown', escape, true)
     return () => { document.removeEventListener('pointerdown', dismiss); document.removeEventListener('keydown', escape, true) }
   }, [open])
-  const knownLevel = ['report', 'confirm', 'auto'].includes(level) ? level : 'unknown'
+  const knownLevel = ['report', 'confirm', 'auto', 'yolo'].includes(level) ? level : 'unknown'
   return <div ref={root} className="panel-authority" onPointerEnter={(event) => { if (event.pointerType === 'mouse') setOpen(true) }} onPointerLeave={(event) => { if (event.pointerType === 'mouse' && !root.current?.contains(document.activeElement)) setOpen(false) }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
     <span>{t('shell.site.authorityMode')}</span>
     <button type="button" className="panel-authority__help" aria-label={t('shell.site.authorityHelp')} aria-expanded={open} aria-controls={id} aria-describedby={open ? id : undefined} onClick={() => setOpen((value) => !value)} onFocus={(event) => { if (event.target.matches(':focus-visible')) setOpen(true) }}><Icon name="info" size={18} /></button>
