@@ -136,7 +136,17 @@ const SENSITIVE = new Set(SENSITIVE_TOOLS)
 /** Kept as a Set for the route that already thought in these terms. */
 export const SENSITIVE_SET = SENSITIVE
 
-export const AUTHORITY_LEVELS = Object.freeze(['report', 'confirm', 'auto'])
+export const AUTHORITY_LEVELS = Object.freeze(['report', 'confirm', 'auto', 'yolo'])
+
+// Owner opt-in for explicit, documented site operations only. Unknown tools
+// still fail closed. The ordinary three modes retain their existing policy.
+const CONTENT_RESOURCES = ['posts', 'pages', 'media', 'categories', 'tags', 'blocks', 'templates', 'menus', 'menu_items', 'comments']
+const YOLO_CONTENT = CONTENT_RESOURCES.flatMap(r => ['list', 'get', 'create', 'update', 'delete'].filter(op => !(r === 'media' && op === 'create')).map(op => op + '_' + r))
+export function isYoloTool(tool, args = null) {
+  const name = String(tool || '')
+  if (name === 'job_start' && args?.type && !JOB_TYPES.has(String(args.type))) return false
+  return READ.has(name) || MUTATING.has(name) || SENSITIVE.has(name) || YOLO_CONTENT.includes(name)
+}
 
 /**
  * Job types that are sensitive whatever the tool that starts them is called.
@@ -235,6 +245,9 @@ export function permits(level, tool, args = null) {
   if (kind === 'read') {
     return { allowed: true, kind, reason: null, reasonKey: null }
   }
+  if (authority === 'yolo' && isYoloTool(tool, args)) {
+    return { allowed: true, kind, reason: null, reasonKey: null }
+  }
   if (kind === 'sensitive') {
     return refusal(kind, 'authority.reasons.sensitive')
   }
@@ -280,6 +293,7 @@ export function localizeReason(locale, reason) {
 /** The tools the model is offered at a given level: everything it may see. */
 export function offeredTools(level) {
   const authority = readAuthority(level)
+  if (authority === 'yolo') return [...READ_TOOLS, ...MUTATING_TOOLS, ...SENSITIVE_TOOLS, ...YOLO_CONTENT]
   if (authority === 'auto') return [...READ_TOOLS, ...MUTATING_TOOLS]
   // At `report` and `confirm` the model is still shown the mutating tools, so
   // it can *propose* one precisely instead of describing it in prose. Whether
