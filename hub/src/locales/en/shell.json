@@ -86,7 +86,8 @@
       "report": "Readings and reports only; no changes are performed.",
       "confirm": "Changes wait for your approval.",
       "auto": "Recoverable changes may run automatically; sensitive actions always require your approval.",
-      "unknown": "This site’s authority level is not known yet."
+      "unknown": "This site’s authority level is not known yet.",
+      "yolo": "The owner has authorized known site actions without individual approval."
     }
   }
 }
