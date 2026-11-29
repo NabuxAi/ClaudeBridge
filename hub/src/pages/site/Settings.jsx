@@ -26,6 +26,12 @@ const TIERS = [
     solidBg: 'var(--gd-success)', tint: 'var(--gd-success-bg)',
     line: 'var(--gd-authority-auto)', text: 'var(--gd-success-text)',
   },
+  {
+    key: 'yolo', icon: 'zap',
+    softBg: 'var(--gd-danger-bg)', softColor: 'var(--gd-danger)',
+    solidBg: 'var(--gd-danger)', tint: 'var(--gd-danger-bg)',
+    line: 'var(--gd-danger)', text: 'var(--gd-danger-text)',
+  },
 ]
 
 // Names must exist in hub/src/lib/icon-map.js — an unregistered name silently
@@ -126,7 +132,7 @@ export default function Settings() {
   // The sensitive-action list comes from the server. When it is absent there
   // is nothing to show but the connector card — inventing labels would break
   // product truth rule 1.
-  const hasSensitive = Array.isArray(data.sensitive) && data.sensitive.length > 0
+  const hasSensitive = data.authority !== 'yolo' && Array.isArray(data.sensitive) && data.sensitive.length > 0
 
   return (
     <>
@@ -186,6 +192,8 @@ export default function Settings() {
           )
         })}
       </div>
+
+      {authority === 'yolo' && <p role="note" style={{ color: 'var(--gd-danger-text)', fontSize: 13, lineHeight: 1.7, margin: '12px 0 22px' }}>{t('settings.authority.yoloWarning')}</p>}
 
       {/* Auto-update policy. Rendered from the server's own description of the
           switches, including whether each is locked, so the panel never has to
