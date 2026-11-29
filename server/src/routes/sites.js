@@ -10,7 +10,7 @@ import * as events from '../events.js'
 import * as proposals from '../proposals.js'
 import * as assistant from '../assistant.js'
 import * as conversations from '../conversations.store.js'
-import { isSensitive, SENSITIVE_SET, SENSITIVE_TOOLS, localizeReason } from '../authority.js'
+import { isSensitive, isYoloTool, AUTHORITY_LEVELS, SENSITIVE_SET, SENSITIVE_TOOLS, localizeReason } from '../authority.js'
 // The backup-download capability token is minted here (`/backups/:id/token`).
 // Its import was missing, so the mint route 500'd for everyone — the
 // owner-only gate answered 403/200 correctly, but a successful mint never
@@ -692,10 +692,11 @@ router.patch('/sites/:id/authority', async (req, res, next) => {
     const site = await loadOwnerSite(req, res)
     if (!site) return
     const level = String(req.body?.authority || '')
-    if (!['report', 'confirm', 'auto'].includes(level)) {
+    if (!AUTHORITY_LEVELS.includes(level)) {
       return res.status(400).json({ message: req.t('sites.invalidAuthority') })
     }
     const saved = await sites.setAuthority(site.id, req.user.sub, level)
+    await events.record({ siteId: site.id, kind: 'action', severity: 'info', title: 'Site authority changed', detail: { from: site.authority, to: saved.authority, by: req.user.sub } })
     res.json({ authority: saved.authority })
   } catch (e) { next(e) }
 })
@@ -1445,7 +1446,7 @@ async function relayPanelAction(req, res, site, op, args, approved, claimed = nu
   }
 
   if (claimed) await proposals.recordOutcome(site.id, claimed.id, { ok: true, at: Date.now() })
-  if (claimed || SENSITIVE.has(op)) {
+  if (claimed || SENSITIVE.has(op) || (site.authority === 'yolo' && isYoloTool(op, args))) {
     const logged = events.record({
       siteId: site.id, kind: 'action', severity: 'info',
       ...i18nTitle('sites.events.sensitiveRan', { op }, {
@@ -1470,7 +1471,8 @@ router.post('/sites/:id/actions', async (req, res, next) => {
     // seven jobs, and update_apply / backup_restore are sensitive while a scan
     // is not. A name-only check let the dangerous two through as merely
     // mutating the moment they became reachable from the tool schema.
-    if ((proposalId || isSensitive(op, args)) && approved !== true) {
+    const yolo = site.authority === 'yolo' && isYoloTool(op, args)
+    if ((proposalId || (isSensitive(op, args) && !yolo)) && approved !== true) {
       return res.status(202).json({ ok: false, requiresApproval: true, message: req.t('sites.needsApproval') })
     }
 
