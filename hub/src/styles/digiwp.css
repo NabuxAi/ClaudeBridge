@@ -721,6 +721,7 @@ code, kbd, samp { font-family: var(--gd-font-mono); font-size: 0.9em; }
   .gd-authority--report{background:var(--gd-bg-inset);color:var(--gd-gray-600);border-color:var(--gd-border-strong);}
   .gd-authority--confirm{background:var(--gd-warning-bg);color:var(--gd-warning-text);border-color:var(--gd-warning-border);}
   .gd-authority--auto{background:var(--gd-success-bg);color:var(--gd-success-text);border-color:var(--gd-success-border);}
+  .gd-authority--yolo{background:var(--gd-danger-bg);color:var(--gd-danger-text);border-color:var(--gd-danger);}
 
 .gd-alert{position:relative;display:flex;gap:var(--gd-space-3);border-radius:var(--gd-radius-lg);
     border:1px solid transparent;padding:var(--gd-space-4) var(--gd-space-5);}
