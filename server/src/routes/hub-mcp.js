@@ -27,7 +27,7 @@ import { mcpTokens } from '../mcp-tokens.store.js'
 import * as connector from '../connector.js'
 import * as proposals from '../proposals.js'
 import * as events from '../events.js'
-import { classify } from '../authority.js'
+import { classify, isYoloTool } from '../authority.js'
 import { limiter, clientIp } from '../security/ratelimit.js'
 import { errorMessage, httpError } from '../i18n.js'
 import { peerLinks } from '../peer-link.js'
@@ -42,7 +42,7 @@ const INSTRUCTIONS =
   'DigiWP hub: manage every WordPress site you can reach from one connection. ' +
   'Call list_sites first, then site_tools to see what a site offers, then call_site_tool. ' +
   'Sites are reached through a signed relay (and through the partner server inside or outside Iran when a site cannot be reached directly). ' +
-  'Sensitive tools require approval in the site Alerts page. Check site_tools for any backed-up file-edit grant and use its listed edit tools for existing files. ' +
+  'Sensitive tools require approval except for known site operations on an owner-enabled YOLO site. Scoped file-edit grants retain their own limits. ' +
   PLUGIN_CREATION_APPROVAL
 
 const TOOLS = [
@@ -276,7 +276,10 @@ export async function runTool(user, name, args = {}, { federated = false } = {})
     if (stillActive && isGrantedEdit(user, site, toolArgs)) return relayFileEdit(user, site, target, toolArgs)
   }
 
-  if (kind === 'sensitive') {
+  // Site-scoped file tokens retain their original grants. The owner-selected
+  // YOLO mode is not a way to expand those tokens' scope.
+  const yolo = site.authority === 'yolo' && !siteScope && !user.editWindow && isYoloTool(tool, toolArgs)
+  if (kind === 'sensitive' && !yolo) {
     const proposal = await proposals.record({
       siteId: site.id, userId: user.userId, tool, args: toolArgs, kind,
       reason: user.viaPeer
@@ -287,7 +290,7 @@ export async function runTool(user, name, args = {}, { federated = false } = {})
   }
 
   const result = await connector.callTool(target, tool, toolArgs)
-  if (kind === 'mutating') {
+  if (kind !== 'read') {
     events.record({
       siteId: site.id, kind: 'action', severity: 'info',
       ...events.i18nTitle('sites.events.mcpRan', { op: tool }, { op: tool, args: toolArgs, via: user.viaPeer ? 'hub-mcp-partner' : 'hub-mcp', tokenId: user.tokenId }),
