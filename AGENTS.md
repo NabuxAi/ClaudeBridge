@@ -217,6 +217,11 @@ for UI convenience.
   and renewal. The API still accepts the original integer durations up to
   24 hours. `site_tools` lists the edit tools covered by an active grant.
   Token settings and Alerts explain that `create_plugin` requires approval.
+- Platform `0.15.0` adds an owner-granted temporary permission for new post
+  drafts on one locally owned site. Only `create_posts` with an explicit draft
+  status and the permitted fields can use it. `site_tools` reports the scope
+  and expiry. Previously queued requests and changes to existing content still
+  require approval. File grants keep their existing scope.
 - Iran ↔ international peer relay (`peer-relay.js`, `POST /v1/relay/forward`):
   connector calls a server cannot deliver are re-sent through the partner server.
   Off unless both `PEER_RELAY_URL` and `PEER_RELAY_SECRET` are set.
@@ -1579,7 +1584,7 @@ unreachable, so a throwaway stack was used):
 
 ### Platform release versions (2026-11-02)
 
-- Current platform version: **0.14.0** (longer MCP file-edit grants and clearer approval messages, 2026-11-28), shared by `hub/package.json` and
+- Current platform version: **0.15.0** (temporary MCP permission to create post drafts, 2026-11-30), shared by `hub/package.json` and
 
   `server/package.json` and their lockfile root entries. `PanelFrame.jsx` imports
   the hub package version for the visible sidebar footer; do not hardcode a

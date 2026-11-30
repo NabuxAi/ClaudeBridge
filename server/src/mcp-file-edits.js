@@ -18,10 +18,16 @@ export async function validateFileEditGrant(userId, grant) {
   return { siteId: await ownedEditSite(userId, siteId), paths: [...new Set(paths)] }
 }
 
-export async function validateEditWindowGrant(userId, { siteId, paths, allFiles, hours }) {
+export async function validateEditWindowGrant(userId, { siteId, paths, allFiles, hours, postDrafts }) {
   // Preserve shorter durations for clients using the original API.
   if (!Number.isInteger(hours) || hours < 1 || (hours > 24 && hours !== 48 && hours !== 72)) {
     throw httpError(400, 'mcp.editWindowDuration')
+  }
+  if (postDrafts !== undefined) {
+    if (postDrafts !== true || paths !== undefined || allFiles !== undefined || typeof siteId !== 'string' || !siteId) {
+      throw httpError(400, 'mcp.invalidEditWindow')
+    }
+    return { siteId: await ownedEditSite(userId, siteId), paths: [], hours, postDrafts: true }
   }
   // Older clients can still open a scoped window. An unrestricted list of
   // editable paths requires an explicit allFiles choice in the request.
@@ -46,7 +52,7 @@ export function isGrantedEdit(user, site, args) {
 
 export function fileEditGrant(user, site) {
   const temporary = user.editWindow
-  const grant = user.fileEdit || (temporary?.expiresAt > Date.now() ? temporary : null)
+  const grant = user.fileEdit || (!temporary?.postDrafts && temporary?.expiresAt > Date.now() ? temporary : null)
   return site.member_role === 'owner' && grant?.siteId === site.id ? grant : null
 }
 

@@ -81,7 +81,8 @@ function EditWindowDialog({ token, initialSite, ownedSites, sitesError, loadOwne
   const siteChoices = token.siteScope ? ownedSites?.filter((site) => site.id === token.siteScope) : ownedSites
   const validSite = siteChoices?.some((site) => site.id === siteId)
   const allFiles = scope === 'all'
-  const canStart = validSite && !sitesError && (allFiles || paths.trim())
+  const postDrafts = scope === 'drafts'
+  const canStart = validSite && !sitesError && (scope !== 'paths' || paths.trim())
 
   const start = async (e) => {
     e.preventDefault()
@@ -89,8 +90,8 @@ function EditWindowDialog({ token, initialSite, ownedSites, sitesError, loadOwne
     setBusy(true)
     setErr('')
     try {
-      const fileScope = allFiles ? { allFiles: true } : { paths: parsePaths(paths) }
-      const { editWindow } = await accountApi.startMcpEditWindow(token.id, { siteId, ...fileScope, hours: Number(hours) })
+      const grantScope = postDrafts ? { postDrafts: true } : allFiles ? { allFiles: true } : { paths: parsePaths(paths) }
+      const { editWindow } = await accountApi.startMcpEditWindow(token.id, { siteId, ...grantScope, hours: Number(hours) })
       if (!editWindow) throw new Error(t('accountSecurity.mcp.editWindowError'))
       onStarted(token.id, editWindow)
     } catch (e2) {
@@ -129,12 +130,16 @@ function EditWindowDialog({ token, initialSite, ownedSites, sitesError, loadOwne
           value={scope} onChange={(e) => setScope(e.target.value)} options={[
             { value: 'paths', label: t('accountSecurity.mcp.editWindowScopePaths') },
             { value: 'all', label: t('accountSecurity.mcp.editWindowScopeAll') },
+            { value: 'drafts', label: t('accountSecurity.mcp.postDraftScope') },
           ]} />
-        {allFiles ? <p style={{ margin: 0 }}>{t('accountSecurity.mcp.editWindowAllHint')}</p> : (
+        {allFiles && <p style={{ margin: 0 }}>{t('accountSecurity.mcp.editWindowAllHint')}</p>}
+        {postDrafts && <p id="mcp-window-drafts-help" style={{ margin: 0 }}>{t('accountSecurity.mcp.postDraftHint')}</p>}
+        {scope === 'paths' && (
           <Textarea id="mcp-window-paths" label={t('accountSecurity.mcp.directPaths')} required disabled={busy} dir="ltr"
             value={paths} onChange={(e) => setPaths(e.target.value)} placeholder="plugins/my-plugin/main.php" />
         )}
         <Select id="mcp-window-hours" label={t('accountSecurity.mcp.editWindowDuration')} disabled={busy}
+          aria-describedby={postDrafts ? 'mcp-window-drafts-help' : undefined}
           value={hours} onChange={(e) => setHours(e.target.value)} options={editDurationOptions()} />
         {err && <div role="alert" className="pbk-note pbk-note--danger">{err}</div>}
       </form>
@@ -166,7 +171,9 @@ function McpSection({ showToast }) {
   const [windowToken, setWindowToken] = useState(null)
   const [endingWindow, setEndingWindow] = useState('')
   const allFiles = editScope === 'all'
-  const canCreate = !directEdit || (!sitesError && ownedSites?.length > 0)
+  const postDrafts = editScope === 'drafts'
+  const validEditSite = ownedSites?.some((site) => site.id === editSite)
+  const canCreate = !directEdit || (!sitesError && validEditSite && (editScope !== 'paths' || paths.trim()))
 
   const load = useCallback(() => {
     accountApi.mcpTokens()
@@ -206,8 +213,8 @@ function McpSection({ showToast }) {
     try {
       let fileEdit
       if (directEdit) {
-        fileEdit = allFiles
-          ? { siteId: editSite, allFiles: true, hours: Number(editHours) }
+        fileEdit = allFiles || postDrafts
+          ? { siteId: editSite, ...(postDrafts ? { postDrafts: true } : { allFiles: true }), hours: Number(editHours) }
           : { siteId: editSite, paths: parsePaths(paths) }
       }
       const made = await accountApi.createMcpToken(name.trim(), fileEdit)
@@ -298,6 +305,7 @@ function McpSection({ showToast }) {
               label={t('accountSecurity.mcp.directEdit')}
               onChange={(e) => {
                 setDirectEdit(e.target.checked)
+                if (e.target.checked && !editSite) setEditSite(params.get('site') || '')
                 if (e.target.checked && !ownedSites) loadOwnedSites()
               }} />
             {directEdit && (
@@ -314,19 +322,20 @@ function McpSection({ showToast }) {
                 {ownedSites?.length > 0 && (
                   <>
                     <Select id="mcp-edit-site" label={t('accountSecurity.mcp.directSite')} required disabled={busy}
-                      value={editSite} onChange={(e) => setEditSite(e.target.value)}
+                      value={validEditSite ? editSite : ''} onChange={(e) => setEditSite(e.target.value)}
                       options={[{ value: '', label: t('accountSecurity.mcp.chooseDirectSite') },
                         ...ownedSites.map((site) => ({ value: site.id, label: site.title || site.name }))]} />
                     <Select id="mcp-edit-scope" label={t('accountSecurity.mcp.editWindowScope')} disabled={busy}
                       value={editScope} onChange={(e) => setEditScope(e.target.value)} options={[
                         { value: 'paths', label: t('accountSecurity.mcp.editWindowScopePaths') },
                         { value: 'all', label: t('accountSecurity.mcp.directEditScopeAll') },
+                        { value: 'drafts', label: t('accountSecurity.mcp.postDraftScope') },
                       ]} />
-                    {allFiles ? (
+                    {allFiles || postDrafts ? (
                       <>
-                        <p id="mcp-edit-all-help" style={{ margin: 0 }}>{t('accountSecurity.mcp.editWindowAllHint')}</p>
+                        <p id="mcp-edit-scope-help" style={{ margin: 0 }}>{t(postDrafts ? 'accountSecurity.mcp.postDraftHint' : 'accountSecurity.mcp.editWindowAllHint')}</p>
                         <Select id="mcp-edit-hours" label={t('accountSecurity.mcp.editWindowDuration')} disabled={busy}
-                          aria-describedby="mcp-edit-all-help" value={editHours} onChange={(e) => setEditHours(e.target.value)}
+                          aria-describedby="mcp-edit-scope-help" value={editHours} onChange={(e) => setEditHours(e.target.value)}
                           options={editDurationOptions()} />
                       </>
                     ) : (
@@ -366,7 +375,7 @@ function McpSection({ showToast }) {
                 {' · '}
                 {tok.lastUsedAt ? t('accountSecurity.mcp.lastUsed', { when: fmtDateTime(tok.lastUsedAt) }) : t('accountSecurity.mcp.neverUsed')}
               </span>
-              {scope?.paths && (
+              {scope?.paths?.length > 0 && (
                 <details style={{ flex: '1 1 240px', overflowWrap: 'anywhere' }}>
                   <summary>{t('accountSecurity.mcp.scopedToken', { site: scope.siteId })}</summary>
                   <ul dir="ltr" style={{ marginBlock: 4, textAlign: 'start' }}>
@@ -375,6 +384,7 @@ function McpSection({ showToast }) {
                 </details>
               )}
               {tok.editWindow?.paths === null && <span>{t('accountSecurity.mcp.allEditableFiles', { site: tok.editWindow.siteId })}</span>}
+              {tok.editWindow?.postDrafts && <span>{t('accountSecurity.mcp.postDraftSite', { site: tok.editWindow.siteId })}</span>}
               {tok.editWindow && <span>{t('accountSecurity.mcp.editWindowEnds', { when: fmtDateTime(tok.editWindow.expiresAt) })}</span>}
               {!scope && tok.siteScope && <span>{t('accountSecurity.mcp.tokenBoundSite', { site: tok.siteScope })}</span>}
               <span style={{ marginInlineStart: 'auto', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
