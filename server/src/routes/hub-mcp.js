@@ -15,7 +15,7 @@
 // panel's own (/sites/:id/actions), not a new one:
 //   - a view-only member may run read-only tools; owner and admin run changes;
 //   - sensitive calls become proposals. A site owner may grant one token
-//     direct, backed-up edits to explicitly named files;
+//     backed-up file edits or a temporary window to create new post drafts;
 //   - a change that ran is written to the site's event log.
 //
 // Token management (/v1/account/mcp-tokens) is a normal signed-in route.
@@ -37,13 +37,16 @@ import { fileEditGrant, validateFileEditGrant, validateEditWindowGrant, isGrante
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05']
 const SERVER_INFO = { name: 'digiwp-hub', version: '1.0.0' }
 const PLUGIN_CREATION_APPROVAL = 'Creating a new plugin requires approval in the site Alerts page. File-edit grants cover existing files only.'
+const POST_DRAFT_TOOL = 'create_posts'
+const POST_DRAFT_FIELDS = new Set(['status', 'title', 'content', 'excerpt', 'slug', 'categories', 'tags', 'featured_media'])
+const POST_DRAFT_SCOPE = 'Use status "draft" and a non-empty title. Optional fields: content, excerpt, slug, categories, tags, featured_media.'
 
 const INSTRUCTIONS =
   'DigiWP hub: manage every WordPress site you can reach from one connection. ' +
   'Call list_sites first, then site_tools to see what a site offers, then call_site_tool. ' +
   'Sites are reached through a signed relay (and through the partner server inside or outside Iran when a site cannot be reached directly). ' +
-  'Sensitive tools require approval except for known site operations on an owner-enabled YOLO site. Scoped file-edit grants retain their own limits. ' +
-  PLUGIN_CREATION_APPROVAL
+  'Known site operations on owner-enabled YOLO sites can run without per-action approval; scoped edit grants still apply. ' +
+  'Check site_tools for backed-up file-edit grants and temporary permission to create post drafts. ' + PLUGIN_CREATION_APPROVAL
 
 const TOOLS = [
   {
@@ -54,7 +57,7 @@ const TOOLS = [
   },
   {
     name: 'site_tools',
-    description: 'List the tools one site offers, each marked read / mutating / sensitive. Check directEditTools, the path scope and any expiry before editing an existing file. `site` is a site id, address, or host name.',
+    description: 'List the tools one site offers, each marked read / mutating / sensitive. Check directEditTools for file edits and postDraftAccess for creating post drafts. `site` is a site id, address, or host name.',
     inputSchema: {
       type: 'object',
       properties: { site: { type: 'string', description: 'Site id, URL or host, from list_sites.' } },
@@ -235,6 +238,7 @@ export async function runTool(user, name, args = {}, { federated = false } = {})
     return textResult('Live relay is off on this server (LIVE=1 is not set), so nothing can be sent to sites.', true)
   }
   const target = { url: site.url, secret: site.secret, siteKey: site.site_key }
+  const draftWindow = postDraftWindow(user, site)
 
   if (name === 'site_tools') {
     const tools = await connector.listTools(target)
@@ -245,11 +249,16 @@ export async function runTool(user, name, args = {}, { federated = false } = {})
       ...(grant.expiresAt ? { directEditExpiresAt: grant.expiresAt } : {}),
       directEditTools: canBackUpEdits ? tools.map(({ name }) => name).filter((name) => isFileEditTool(name, grant.expiresAt)) : [],
     } : {}
+    const draftAccess = draftWindow && tools.some(({ name }) => name === POST_DRAFT_TOOL)
+      ? { postDraftAccess: { tool: POST_DRAFT_TOOL, expiresAt: draftWindow.expiresAt, instructions: POST_DRAFT_SCOPE } }
+      : {}
     return textResult({
-      site: { ...describeSite(site), ...editAccess },
+      site: { ...describeSite(site), ...editAccess, ...draftAccess },
       tools: tools.map((t) => ({
         name: t.name, kind: classify(t.name), inputSchema: t.inputSchema,
-        description: t.name === 'create_plugin' ? `${t.description} ${PLUGIN_CREATION_APPROVAL}` : t.description,
+        description: t.name === 'create_plugin' ? `${t.description} ${PLUGIN_CREATION_APPROVAL}`
+          : t.name === POST_DRAFT_TOOL ? `${t.description} A temporary post-draft permission covers new drafts on this site. ${POST_DRAFT_SCOPE}`
+            : t.description,
       })),
     })
   }
@@ -276,8 +285,13 @@ export async function runTool(user, name, args = {}, { federated = false } = {})
     if (stillActive && isGrantedEdit(user, site, toolArgs)) return relayFileEdit(user, site, target, toolArgs)
   }
 
-  // Site-scoped file tokens retain their original grants. The owner-selected
-  // YOLO mode is not a way to expand those tokens' scope.
+  if (tool === POST_DRAFT_TOOL && draftWindow && validPostDraft(toolArgs)) {
+    const pending = await proposals.findPending(site.id, tool, toolArgs)
+    if (pending) return approvalResult(pending, site.id, tool)
+    return relayPostDraft(user, site, target, toolArgs, draftWindow.expiresAt)
+  }
+
+  // Site-scoped and temporary grants cannot be expanded by YOLO.
   const yolo = site.authority === 'yolo' && !siteScope && !user.editWindow && isYoloTool(tool, toolArgs)
   if (kind === 'sensitive' && !yolo) {
     const proposal = await proposals.record({
@@ -303,6 +317,47 @@ function isFileEditTool(name, temporary) {
   return name === 'edit_file' || (name === 'edit_file_with_backup' && Boolean(temporary))
 }
 
+function postDraftWindow(user, site) {
+  const grant = user.editWindow
+  if (user.viaPeer || site.member_role !== 'owner' || grant?.postDrafts !== true ||
+    grant.siteId !== site.id || grant.expiresAt <= Date.now()) return null
+  return grant
+}
+
+function validPostDraft(args) {
+  return args.status === 'draft' && typeof args.title === 'string' && args.title.trim().length > 0 &&
+    Object.keys(args).every((key) => POST_DRAFT_FIELDS.has(key)) &&
+    ['content', 'excerpt', 'slug'].every((key) => !Object.hasOwn(args, key) || typeof args[key] === 'string') &&
+    ['tags', 'categories'].every((key) => !Object.hasOwn(args, key) ||
+      (Array.isArray(args[key]) && args[key].every((id) => Number.isSafeInteger(id) && id > 0))) &&
+    (!Object.hasOwn(args, 'featured_media') || (Number.isSafeInteger(args.featured_media) && args.featured_media > 0))
+}
+
+async function relayPostDraft(user, site, target, args, expiresAt) {
+  const detail = { op: POST_DRAFT_TOOL, tokenId: user.tokenId, by: user.userId, via: 'hub-mcp-post-draft' }
+  const event = await events.record({
+    siteId: site.id, kind: 'action',
+    ...events.i18nTitle('mcp.postDraftStarted', {}, { ...detail, outcome: 'unconfirmed' }),
+  })
+  if (!await mcpTokens.editWindowStillActive(user.tokenId, site.id, expiresAt, true)) {
+    await events.finishAction(event.id, 'warning', events.i18nTitle('mcp.postDraftWindowInactive', {}, { ...detail, outcome: 'failed' }))
+    return textResult('The temporary post-draft permission ended. Check site_tools before retrying.', true)
+  }
+  const result = await connector.callTool(target, POST_DRAFT_TOOL, args)
+  const reply = parseText(result)
+  const postId = reply?.data?.id
+  const ok = !result?.isError && reply?.status === 201 && reply.data?.status === 'draft' && Number.isSafeInteger(postId) && postId > 0
+  if (ok) {
+    await events.finishAction(event.id, 'info', events.i18nTitle('mcp.postDraftCreated', { postId }, { ...detail, outcome: 'performed', postId }))
+    return result
+  }
+  if (result?.isError || reply?.status >= 400) {
+    await events.finishAction(event.id, 'warning', events.i18nTitle('mcp.postDraftFailed', {}, { ...detail, outcome: 'failed' }))
+    return { ...result, isError: true }
+  }
+  return textResult('WordPress did not confirm a new draft. Check the Posts list before retrying.', true)
+}
+
 function approvalResult(proposal, siteId, tool) {
   const link = panelLink(siteId)
   const queued = `"${tool}" is waiting for approval in the site's Alerts page${link ? ` (${link})` : ''}.`
@@ -312,7 +367,10 @@ function approvalResult(proposal, siteId, tool) {
     proposalId: proposal?.id || null,
     ...(link ? { approvalUrl: link } : {}),
     ...(tool === 'create_plugin' ? { approvalReason: 'plugin_creation' } : {}),
-    message: tool === 'create_plugin' ? `${queued} ${PLUGIN_CREATION_APPROVAL}` : queued,
+    ...(tool === POST_DRAFT_TOOL ? { approvalReason: 'post_creation' } : {}),
+    message: tool === 'create_plugin' ? `${queued} ${PLUGIN_CREATION_APPROVAL}`
+      : tool === POST_DRAFT_TOOL ? `${queued} For future requests, the site owner can enable a temporary post-draft permission for this token. ${POST_DRAFT_SCOPE}`
+        : queued,
   })
 }
 
@@ -369,9 +427,10 @@ mcpRouter.post('/mcp', ipLimit, authenticate, mcpLimit, async (req, res) => {
 // ---- token management (signed-in hub user) ----
 
 function recordEditWindowStarted(token, userId, hours) {
-  const { siteId, paths, expiresAt } = token.editWindow
-  events.record({ siteId, kind: 'action', ...events.i18nTitle('mcp.editWindowStarted', { hours }, {
-    tokenId: token.id, by: userId, hours, paths, expiresAt,
+  const { siteId, paths, expiresAt, postDrafts } = token.editWindow
+  const key = postDrafts ? 'mcp.postDraftWindowStarted' : 'mcp.editWindowStarted'
+  events.record({ siteId, kind: 'action', ...events.i18nTitle(key, { hours }, {
+    tokenId: token.id, by: userId, hours, paths, expiresAt, ...(postDrafts ? { postDrafts } : {}),
   }) }).catch(() => {})
 }
 
@@ -387,7 +446,8 @@ mcpTokensRouter.post('/account/mcp-tokens', async (req, res, next) => {
     const requested = req.body?.fileEdit
     // Keep the request inside fileEdit so older servers reject it rather
     // than silently creating a regular token with access to other sites.
-    const editWindow = requested?.allFiles === true ? await validateEditWindowGrant(req.user.sub, requested) : null
+    const editWindow = requested?.allFiles === true || requested?.postDrafts !== undefined
+      ? await validateEditWindowGrant(req.user.sub, requested) : null
     const fileEdit = editWindow ? null : await validateFileEditGrant(req.user.sub, requested)
     const { token, record } = await mcpTokens.create(req.user.sub, name, { fileEdit, editWindow })
     if (editWindow) recordEditWindowStarted(record, req.user.sub, editWindow.hours)
@@ -420,7 +480,7 @@ mcpTokensRouter.delete('/account/mcp-tokens/:id/edit-window', async (req, res, n
     if (!Number.isSafeInteger(expiresAt) || expiresAt <= 0) throw httpError(400, 'mcp.editWindowUnavailable')
     const ended = await mcpTokens.endEditWindow(req.user.sub, req.params.id, expiresAt)
     if (!ended) throw httpError(409, 'mcp.editWindowUnavailable')
-    if (ended.site_id) events.record({ siteId: ended.site_id, kind: 'action', ...events.i18nTitle('mcp.editWindowEnded', {}, {
+    if (ended.site_id) events.record({ siteId: ended.site_id, kind: 'action', ...events.i18nTitle('mcp.temporaryWindowEnded', {}, {
       tokenId: req.params.id, by: req.user.sub,
     }) }).catch(() => {})
     res.json({ ok: true })

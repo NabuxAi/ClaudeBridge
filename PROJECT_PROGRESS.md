@@ -1,6 +1,16 @@
 # WP Claude Bridge — progress
 
-Last updated 2026-11-28 (0.14.0). Companion to [`PRODUCT_SPEC.md`](PRODUCT_SPEC.md).
+Last updated 2026-11-30 (0.15.0). Companion to [`PRODUCT_SPEC.md`](PRODUCT_SPEC.md).
+
+## Platform 0.15.0 - temporary post draft permission
+
+- A site owner can grant a new or existing MCP token 24, 48, or 72 hours to
+  create new WordPress post drafts on one local site. `site_tools` reports
+  the active permission and the permitted fields. WordPress supplies the
+  created draft ID, which the hub records in the audit log.
+- File grants keep their existing scope. The post draft permission preserves
+  approval for other statuses, existing posts, and already queued requests.
+  It uses the connector's existing `create_posts` tool.
 
 ## Platform 0.14.0 - edit window durations and plugin creation approvals
 

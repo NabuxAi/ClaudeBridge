@@ -18,7 +18,10 @@ export const tokenHash = (token) => crypto.createHash('sha256').update(String(to
 
 // JSON null authorizes all editable files. Older grants keep their path array.
 const activeEditWindow = (row) => row.edit_window_site_id && Number(row.edit_window_expires_at) > Date.now()
-  ? { siteId: row.edit_window_site_id, paths: row.edit_window_paths, expiresAt: Number(row.edit_window_expires_at) }
+  ? {
+      siteId: row.edit_window_site_id, paths: row.edit_window_paths, expiresAt: Number(row.edit_window_expires_at),
+      ...(row.edit_window_post_drafts ? { postDrafts: true } : {}),
+    }
   : null
 
 const publicToken = (row) => row && ({
@@ -43,12 +46,12 @@ export const mcpTokens = {
     const now = Date.now()
     const row = await one(
       `INSERT INTO mcp_tokens (id, user_id, name, token_hash, created_at, edit_site_id, edit_paths,
-                              edit_window_site_id, edit_window_paths, edit_window_expires_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+                              edit_window_site_id, edit_window_paths, edit_window_expires_at, edit_window_post_drafts)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
       [newId('mcpt_'), userId, String(name || '').trim().slice(0, 80), tokenHash(token), now,
         fileEdit?.siteId ?? editWindow?.siteId ?? null, JSON.stringify(fileEdit?.paths ?? []),
         editWindow?.siteId ?? null, JSON.stringify(editWindow ? editWindow.paths : []),
-        editWindow ? now + editWindow.hours * 3600_000 : null]
+        editWindow ? now + editWindow.hours * 3600_000 : null, editWindow?.postDrafts === true]
     )
     return { token, record: publicToken(row) }
   },
@@ -68,22 +71,22 @@ export const mcpTokens = {
     return Boolean(row)
   },
 
-  async startEditWindow(userId, id, { siteId, paths, hours }) {
+  async startEditWindow(userId, id, { siteId, paths, hours, postDrafts = false }) {
     const now = Date.now()
     const row = await one(
-      `UPDATE mcp_tokens SET edit_window_site_id = $3, edit_window_paths = $4, edit_window_expires_at = $5
+      `UPDATE mcp_tokens SET edit_window_site_id = $3, edit_window_paths = $4, edit_window_expires_at = $5, edit_window_post_drafts = $7
         WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL
           AND (edit_site_id IS NULL OR (edit_site_id = $3 AND edit_paths = '[]'::jsonb))
           AND (edit_window_site_id IS NULL OR edit_window_expires_at <= $6)
         RETURNING *`,
-      [id, userId, siteId, JSON.stringify(paths), now + hours * 3600_000, now]
+      [id, userId, siteId, JSON.stringify(paths), now + hours * 3600_000, now, postDrafts]
     )
     return publicToken(row)
   },
 
   async endEditWindow(userId, id, expiresAt) {
     return one(
-      `UPDATE mcp_tokens SET edit_window_expires_at = 0, edit_window_paths = '[]'::jsonb
+      `UPDATE mcp_tokens SET edit_window_expires_at = 0, edit_window_paths = '[]'::jsonb, edit_window_post_drafts = FALSE
         WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL AND edit_window_expires_at = $3
           AND edit_window_expires_at > $4 AND edit_window_site_id IS NOT NULL
         RETURNING edit_window_site_id AS site_id`,
@@ -91,11 +94,11 @@ export const mcpTokens = {
     )
   },
 
-  async editWindowStillActive(id, siteId, expiresAt) {
+  async editWindowStillActive(id, siteId, expiresAt, postDrafts = false) {
     return Boolean(await one(
       `SELECT id FROM mcp_tokens WHERE id = $1 AND edit_window_site_id = $2 AND revoked_at IS NULL
-         AND edit_window_expires_at = $3 AND edit_window_expires_at > $4`,
-      [id, siteId, expiresAt, Date.now()]
+         AND edit_window_expires_at = $3 AND edit_window_expires_at > $4 AND edit_window_post_drafts = $5`,
+      [id, siteId, expiresAt, Date.now(), postDrafts]
     ))
   },
 
@@ -104,7 +107,7 @@ export const mcpTokens = {
     if (typeof token !== 'string' || !token.startsWith(TOKEN_PREFIX)) return null
     const row = await one(
       `SELECT t.id, t.user_id, t.last_used_at, t.edit_site_id, t.edit_paths,
-              t.edit_window_site_id, t.edit_window_paths, t.edit_window_expires_at, u.email, u.role
+              t.edit_window_site_id, t.edit_window_paths, t.edit_window_expires_at, t.edit_window_post_drafts, u.email, u.role
          FROM mcp_tokens t JOIN users u ON u.id = t.user_id
         WHERE t.token_hash = $1 AND t.revoked_at IS NULL`,
       [tokenHash(token)]

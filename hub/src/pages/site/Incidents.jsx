@@ -237,6 +237,7 @@ export default function Incidents() {
               </div>
               {proposal.args?.path && <div dir="ltr" style={{ textAlign: 'start', overflowWrap: 'anywhere' }}>{proposal.args.path}</div>}
               {proposal.tool === 'create_plugin' && <div>{t('incidents.pluginCreationApproval')}</div>}
+                {proposal.tool === 'create_posts' && <div>{t('incidents.postCreationApproval')}</div>}
               {proposal.reason && <div>{proposal.reason}</div>}
               {canManage && (
                 <>

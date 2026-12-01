@@ -71,9 +71,16 @@ if (!dsn) {
           { name: 'edit_file', description: 'Edit a file', inputSchema: { type: 'object' } },
           { name: 'edit_file_with_backup', description: 'Edit and back up a file', inputSchema: { type: 'object' } },
           { name: 'create_plugin', description: 'Create a plugin', inputSchema: { type: 'object' } },
+          { name: 'create_posts', description: 'Create a post', inputSchema: { type: 'object' } },
         ] } }))
       }
       const { name, arguments: args } = rpc.params
+      if (name === 'create_posts') {
+        const data = { id: 42, status: args.status, title: { raw: args.title } }
+        return res.end(JSON.stringify({ jsonrpc: '2.0', id: rpc.id, result: {
+          content: [{ type: 'text', text: JSON.stringify({ status: 201, data }) }],
+        } }))
+      }
       if (['edit_file', 'edit_file_with_backup'].includes(name)) {
         const missing = args.search === 'missing'
         return res.end(JSON.stringify({ jsonrpc: '2.0', id: rpc.id, result: {
@@ -202,7 +209,7 @@ if (!dsn) {
     const kinds = Object.fromEntries(catalogue.tools.map((t) => [t.name, t.kind]))
     assert.deepEqual(kinds, {
       site_info: 'read', flush_cache: 'mutating', db_query: 'sensitive',
-      edit_file: 'sensitive', edit_file_with_backup: 'sensitive', create_plugin: 'sensitive',
+      edit_file: 'sensitive', edit_file_with_backup: 'sensitive', create_plugin: 'sensitive', create_posts: 'sensitive',
     })
     assert.equal(catalogue.site.directEditTools, undefined)
 
@@ -386,6 +393,8 @@ if (!dsn) {
     assert.equal(toolList.site.directEditExpiresAt, editWindow.expiresAt)
     assert.equal(toolList.site.directEditScope, 'all_editable_files')
     assert.deepEqual(toolList.site.directEditTools, ['edit_file', 'edit_file_with_backup'])
+    assert.equal(toolList.site.postDraftAccess, undefined)
+    assert.equal(callText(await siteTool(token, siteId, 'create_posts', { title: 'Draft', status: 'draft' })).requiresApproval, true)
     reached.length = 0
     const direct = callText(await siteTool(token, siteId, 'edit_file', wpEdit))
     assert.equal(direct.ran, 'edit_file_with_backup')
@@ -410,6 +419,70 @@ if (!dsn) {
     assert.equal((await end(restarted.body.editWindow.expiresAt)).status, 200)
     assert.equal(callText(await siteTool(token, siteId, 'edit_file', { ...wpEdit, search: 'after early end' })).requiresApproval, true)
     assert.deepEqual(reached, ['edit_file_with_backup', 'edit_file_with_backup', 'edit_file_with_backup'])
+  })
+
+  test('a temporary post-draft grant relays only new drafts to the chosen site', async () => {
+    const { auth } = await account()
+    const siteId = await pairedSite(auth)
+    const otherSite = await pairedSite(auth)
+    const grant = { siteId, postDrafts: true, hours: 72 }
+    const { token, record } = await newToken(auth)
+    const url = `/account/mcp-tokens/${record.id}/edit-window`
+    const start = (body, headers = auth) => send(url, { method: 'POST', headers, body: JSON.stringify(body) })
+    const catalog = () => rpc(token, 'tools/call', { name: 'site_tools', arguments: { site: siteId } }).then(callText)
+    const draft = { status: 'draft', title: 'Draft to relay', content: 'Private example body', categories: [2] }
+    const queued = await siteTool(token, siteId, 'create_posts', { ...draft, title: 'Already queued' }).then(callText)
+    assert.equal(queued.requiresApproval, true)
+    assert.equal((await catalog()).site.postDraftAccess, undefined)
+
+    const stranger = await account()
+    assert.equal((await start(grant, stranger.auth)).status, 404)
+    for (const invalid of [{ ...grant, allFiles: true }, { ...grant, paths: [] }, { ...grant, postDrafts: 'true' }]) {
+      assert.equal((await start(invalid)).status, 400)
+    }
+    const activation = await start(grant)
+    assert.equal(activation.status, 200, JSON.stringify(activation.body))
+    const { editWindow } = activation.body
+    const { site } = await catalog()
+    assert.equal(site.postDraftAccess.tool, 'create_posts')
+    assert.equal(site.postDraftAccess.expiresAt, editWindow.expiresAt)
+    assert.equal(site.directEditTools, undefined)
+
+    reached.length = 0
+    const allowed = await siteTool(token, siteId, 'create_posts', draft).then(callText)
+    assert.deepEqual(allowed.data, { id: 42, status: 'draft', title: { raw: draft.title } })
+    const existing = await siteTool(token, siteId, 'create_posts', { ...draft, title: 'Already queued' }).then(callText)
+    assert.equal(existing.proposalId, queued.proposalId)
+    for (const [target, tool, args] of [
+      [siteId, 'create_posts', { ...draft, status: 'publish' }],
+      [siteId, 'create_posts', { title: 'Implicit status' }],
+      [siteId, 'create_posts', { ...draft, id: 42 }],
+      [siteId, 'create_posts', { ...draft, meta: { customField: 'example' } }],
+      [siteId, 'update_posts', { id: 42, title: 'Changed' }],
+      [siteId, 'delete_posts', { id: 42 }],
+      [siteId, 'edit_file', wpEdit],
+      [otherSite, 'create_posts', draft],
+    ]) {
+      assert.equal((await siteTool(token, target, tool, args).then(callText)).requiresApproval, true)
+    }
+    const { rows: [event] } = await query("SELECT detail FROM events WHERE site_id = $1 AND detail->>'via' = 'hub-mcp-post-draft'", [siteId])
+    assert.equal(event.detail.outcome, 'performed')
+    assert.equal(event.detail.postId, 42)
+    assert.doesNotMatch(JSON.stringify(event.detail), /Private example body|Draft to relay/)
+
+    const ended = await send(url, { method: 'DELETE', headers: auth, body: JSON.stringify({ expiresAt: editWindow.expiresAt }) })
+    assert.equal(ended.status, 200)
+    assert.equal((await catalog()).site.postDraftAccess, undefined)
+    assert.equal((await siteTool(token, siteId, 'create_posts', draft).then(callText)).requiresApproval, true)
+    assert.deepEqual(reached.filter((tool) => tool !== 'tools/list'), ['create_posts'])
+
+    const initial = await newToken(auth, grant)
+    assert.equal(initial.record.siteScope, siteId)
+    assert.equal(initial.record.fileEdit, null)
+    assert.equal(initial.record.editWindow.postDrafts, true)
+    assert.equal((await siteTool(initial.token, otherSite, 'create_posts', draft)).body.result.isError, true)
+    await query('UPDATE mcp_tokens SET edit_window_expires_at = $2 WHERE id = $1', [initial.record.id, Date.now() - 1])
+    assert.equal((await siteTool(initial.token, siteId, 'create_posts', { ...draft, title: 'Expired' }).then(callText)).requiresApproval, true)
   })
 
   test('a new token can start with all editable files and stays bound to one site after its grant ends', async () => {

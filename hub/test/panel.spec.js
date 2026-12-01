@@ -97,7 +97,7 @@ test('MCP page submits the selected site and exact paths for a direct edit token
     return route.fulfill({ status: 201, json: { token: 'dwmcp_example', record, mcpUrl } })
   })
   await page.goto('/app/mcp')
-  await page.getByRole('checkbox', { name: 'Allow file edits without per-edit approval' }).check()
+  await page.getByRole('checkbox', { name: 'Allow selected actions without per-action approval' }).check()
   await expect(page.getByRole('option', { name: 'example.com/blog' })).toHaveCount(0)
   await page.getByRole('combobox', { name: 'Site*', exact: true }).selectOption('shop')
   await page.getByLabel('Exact paths relative to wp-content, one file per line').fill(fileEdit.paths.join('\n'))
@@ -157,7 +157,7 @@ test('Alerts confirms only the chosen batch, keeps its order, and reports indivi
   expect(calls).toEqual(['oldest', 'middle', 'later', 'newest'])
 })
 
-test('MCP supports both specific paths and all editable files on an existing token', async ({ page }) => {
+test('MCP supports file edits and new post drafts on an existing token', async ({ page }) => {
   await setup(page)
   const record = { id: 'mcpt_existing', name: 'Editor', createdAt: Date.now() }
   const paths = ['plugins/shop/main.php', 'themes/child/style.css']
@@ -171,11 +171,13 @@ test('MCP supports both specific paths and all editable files on an existing tok
   await page.route('**/api/account/mcp-tokens/mcpt_existing/edit-window', (route) => {
     changes += 1
     if (route.request().method() === 'POST') {
-      const first = changes === 1
-      expect(route.request().postDataJSON()).toEqual(first
-        ? { siteId: 'shop', paths, hours: 48 }
-        : { siteId: 'shop', allFiles: true, hours: 24 })
-      editWindow = { siteId: 'shop', paths: first ? paths : null, expiresAt: Date.now() + (first ? 48 : 24) * 3600_000 }
+      const scope = changes === 1 ? { paths, hours: 48 }
+        : changes === 3 ? { allFiles: true, hours: 24 } : { postDrafts: true, hours: 72 }
+      expect(route.request().postDataJSON()).toEqual({ siteId: 'shop', ...scope })
+      editWindow = {
+        siteId: 'shop', paths: scope.allFiles ? null : scope.paths || [], expiresAt: Date.now() + scope.hours * 3600_000,
+        ...(scope.postDrafts ? { postDrafts: true } : {}),
+      }
       return route.fulfill({ json: { editWindow } })
     }
     expect(route.request().method()).toBe('DELETE')
@@ -185,15 +187,16 @@ test('MCP supports both specific paths and all editable files on an existing tok
   })
   await page.route('**/api/sites/shop/incidents', (route) => route.fulfill({ json: { featured: null, list: [], canManage: true } }))
   await page.goto('/site/shop/incidents')
-  await page.getByRole('link', { name: 'Temporary MCP file edits' }).click()
+  await page.getByRole('link', { name: 'Temporary MCP permissions' }).click()
   await expect(page).toHaveURL(/\/app\/mcp\?site=shop$/)
-  await page.getByRole('button', { name: 'Temporary file edits', exact: true }).click()
+  const grantButton = page.getByRole('button', { name: 'Temporary MCP permission', exact: true })
+  await grantButton.click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('combobox', { name: 'Site*' })).toHaveValue('shop')
   await expect(dialog.getByRole('option', { name: 'WordPress blog' })).toHaveCount(0)
   const duration = dialog.getByRole('combobox', { name: 'Permission duration' })
   await expect(duration.getByRole('option')).toHaveText(['24 h', '48 h', '72 h'])
-  const scope = dialog.getByRole('combobox', { name: 'File scope' })
+  const scope = dialog.getByRole('combobox', { name: 'Allowed action' })
   const pathField = dialog.getByLabel('Exact paths relative to wp-content, one file per line')
   const start = dialog.getByRole('button', { name: 'Start temporary permission' })
   await expect(scope).toHaveValue('paths')
@@ -206,8 +209,8 @@ test('MCP supports both specific paths and all editable files on an existing tok
   await page.reload()
   await expect(page.getByText('Active until', { exact: false })).toBeVisible()
   await page.getByRole('button', { name: 'End temporary permission' }).click()
-  await expect(page.getByText('Temporary edit permission ended.')).toBeVisible()
-  await page.getByRole('button', { name: 'Temporary file edits', exact: true }).click()
+  await expect(page.getByText('Temporary MCP permission ended.')).toBeVisible()
+  await grantButton.click()
   await scope.selectOption('all')
   await expect(pathField).toHaveCount(0)
   await duration.selectOption('24')
@@ -217,7 +220,14 @@ test('MCP supports both specific paths and all editable files on an existing tok
   await expect(page.getByText('All existing editable files on shop')).toBeVisible()
   await page.getByRole('button', { name: 'End temporary permission' }).click()
   await expect(page.getByText('All existing editable files on shop')).toHaveCount(0)
-  expect(changes).toBe(4)
+  await grantButton.click()
+  await scope.selectOption({ label: 'Create new post drafts' })
+  await expect(pathField).toHaveCount(0)
+  await duration.selectOption('72')
+  await start.click()
+  await expect(page.getByText('New post drafts on shop')).toBeVisible()
+  await expect(page.getByText('All existing editable files on shop')).toHaveCount(0)
+  expect(changes).toBe(5)
 })
 
 test('MCP creates a site-bound token with temporary edits and no path list', async ({ page }) => {
@@ -238,7 +248,7 @@ test('MCP creates a site-bound token with temporary edits and no path list', asy
   })
   await page.goto('/app/mcp')
   await page.getByRole('textbox', { name: 'نام، مثلاً Claude روی لپ‌تاپ' }).fill('Editor')
-  const allow = page.getByRole('checkbox', { name: 'اجازهٔ ویرایش فایل بدون تأیید جداگانه' })
+  const allow = page.getByRole('checkbox', { name: 'اجازهٔ اجرای اقدام‌های انتخابی بدون تأیید جداگانه' })
   await allow.focus()
   await page.keyboard.press('Space')
   await expect(allow).toBeChecked()
@@ -247,7 +257,7 @@ test('MCP creates a site-bound token with temporary edits and no path list', asy
   await site.selectOption('shop')
   const pathField = page.getByLabel('مسیر دقیق فایل‌ها نسبت به wp-content، هر فایل در یک خط')
   await expect(pathField).toHaveAttribute('required', '')
-  const scope = page.getByRole('combobox', { name: 'محدودهٔ ویرایش' })
+  const scope = page.getByRole('combobox', { name: 'اقدام مجاز' })
   await expect(scope).toHaveValue('paths')
   await scope.selectOption({ label: 'همهٔ فایل‌های قابل‌ویرایش (موقت)' })
   await expect(pathField).toHaveCount(0)
