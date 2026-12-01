@@ -6,6 +6,7 @@ import { Button, IconButton } from '../../components/index.js'
 import { site as siteApi } from '../../lib/api.js'
 import { t, date } from '../../lib/i18n.js'
 import Trans from '../../components/Trans.jsx'
+import DigiMascot from '../../components/DigiMascot.jsx'
 
 // Keys, translated at render time.
 const SUGGESTIONS = [
@@ -13,6 +14,7 @@ const SUGGESTIONS = [
   'assistant.suggestions.updates',
   'assistant.suggestions.alerts',
   'assistant.suggestions.security',
+  ...['speed','seo','brokenLinks','media','spam','database','plugins','uptime','accessibility','content'].map(key => `assistant.suggestions.${key}`),
 ]
 
 const mono = { fontFamily: 'var(--gd-font-mono)' }
@@ -363,6 +365,9 @@ export default function Assistant() {
   return (
     <>
       <PageHead title={t('assistant.title')} subtitle={t('assistant.subtitle')} />
+      <div style={{ width: 164, marginInlineStart: 'auto', marginBlock: '-12px 4px', pointerEvents: 'auto' }} aria-label={t('assistant.mascotLabel')}>
+        <DigiMascot state={(sending || activeConv?.status === 'processing') ? 'busy' : (sendNotice || convError || listError) ? 'error' : 'idle'} />
+      </div>
 
       {/* In-app Notification Banner */}
       {notificationBanner && (

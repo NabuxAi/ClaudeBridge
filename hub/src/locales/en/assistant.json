@@ -5,7 +5,17 @@
     "backup": "When was the last backup, and is it intact?",
     "updates": "Which updates are queued?",
     "alerts": "What alerts are open right now?",
-    "security": "How do security and the core files look?"
+    "security": "How do security and the core files look?",
+    "speed": "Audit Core Web Vitals and performance bottlenecks. Recommend safe improvements before changing anything.",
+    "seo": "Review titles, descriptions, indexability and sitemap; report SEO issues.",
+    "brokenLinks": "Check internal links and redirects for broken destinations.",
+    "media": "Find oversized media and missing image alt text.",
+    "spam": "Review spam comments and moderation settings.",
+    "database": "Inspect database health and recommend safe cleanup without deleting records.",
+    "plugins": "Check plugin conflicts, inactive plugins and compatibility.",
+    "uptime": "Review uptime, recent errors and any failing scheduled jobs.",
+    "accessibility": "Review page accessibility, keyboard flow and contrast issues.",
+    "content": "Find stale or duplicate content and propose an editorial refresh."
   },
   "notify": {
     "title": "Your AI reply is ready",
@@ -50,5 +60,6 @@
   "approve": "Approve and run",
   "thinking": "The assistant is reviewing the site's logs and working in the background…",
   "inputPlaceholder": "Type your question (e.g. how does security look?)…",
-  "send": "Send message"
+  "send": "Send message",
+  "mascotLabel": "Digi interactive helper powered by AniDoodle"
 }
