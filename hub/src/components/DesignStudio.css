@@ -1,0 +1,67 @@
+.dwp-studio {
+  border: 1px solid var(--gd-border);
+  border-radius: 16px;
+  background: var(--gd-bg-surface);
+  margin: 8px 0 18px;
+  overflow: hidden;
+}
+.dwp-studio__toggle {
+  font: inherit; border: 0; background: transparent;
+  color: var(--gd-text); padding: 14px 18px; width: 100%;
+  display: flex; gap: 12px; align-items: center; text-align: start;
+  cursor: pointer;
+}
+.dwp-studio__toggle > span { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.dwp-studio__toggle strong {font-size: 14px}
+.dwp-studio__toggle small {font-size: 11.5px; color: var(--gd-text-muted); line-height: 1.5}
+.dwp-studio__body { border-top: 1px solid var(--gd-border); padding: 16px; display: grid; gap: 12px; }
+.dwp-studio__choices {display: flex; gap: 8px; flex-wrap: wrap;}
+.dwp-studio__choices button {
+  font: inherit; padding: 8px 14px; font-size: 13px; cursor: pointer;
+  color: var(--gd-text-secondary); background: var(--gd-bg-inset);
+  border: 1px solid var(--gd-border); border-radius: 999px;
+}
+.dwp-studio__choices button.active { color: var(--gd-primary); border-color: var(--gd-primary); }
+.dwp-studio__input {
+  box-sizing: border-box; min-width: 0; width: 100%; font: inherit; font-size: 13px;
+  color: var(--gd-text); background: var(--gd-bg-inset);
+  border: 1px solid var(--gd-border); border-radius: 9px; padding: 10px 12px;
+}
+.dwp-studio__field {font-size: 12px; font-weight: 650; display: grid; gap: 7px;}
+.dwp-studio__field textarea {resize: vertical; min-height: 58px;}
+.dwp-studio__compare {font-size: 13px;}
+.dwp-studio__compare summary {cursor: pointer; color: var(--gd-primary); margin-block-end: 6px;}
+.dwp-studio__builders {display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 8px;}
+.dwp-studio__builders > div {padding: 9px 12px; background: var(--gd-bg-inset); border-radius: 9px;}
+.dwp-studio__builders strong {font-size: 12px; display: flex; justify-content: space-between; gap: 4px;}
+.dwp-studio__builders small {display: block; font-size: 11px; color: var(--gd-text-muted); margin-top: 5px; line-height: 1.6;}
+.dwp-studio__warning {
+  font-size: 12px; color: var(--gd-danger-text);
+  background: var(--gd-danger-bg); border-radius: 9px; padding: 10px 12px; line-height: 1.7;
+}
+.dwp-studio__hint {font-size: 11px; line-height: 1.6; color: var(--gd-text-muted)}
+.dwp-studio__primary {
+  color: white; background: var(--gd-primary); border: none; border-radius: 9px;
+  font: inherit; font-size: 13px; font-weight: 700; padding: 11px 14px; cursor: pointer;
+  width: fit-content; max-width: 100%;
+}
+.dwp-studio__primary:disabled {cursor: not-allowed; opacity: .6}
+.dwp-studio__result {display: grid; gap: 10px;}
+.dwp-studio__result > p {margin: 0; font-size: 12px;}
+.dwp-studio__mock {
+  font-size: 12px; direction: inherit; border-radius: 12px;
+  border: 1px solid var(--gd-border); overflow: hidden;
+}
+.dwp-studio__mock-nav {display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid;}
+.dwp-studio__mock-hero {padding: clamp(25px,6vw,68px) clamp(18px,5vw,58px); text-align: center; max-width: 700px; margin: auto;}
+.dwp-studio__mock-hero h3 {font-size: clamp(22px,3.6vw,38px); line-height: 1.4; margin: 10px auto}
+.dwp-studio__mock-hero p {font-size: 13px; line-height: 1.8; opacity: .85}
+.dwp-studio__mock-cta {border-radius: 8px; display: inline-block; color: #fff; padding: 9px 16px; margin-top: 8px;}
+.dwp-studio__mock-grid {display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 12px; padding: 20px;}
+.dwp-studio__mock-section {padding: 18px; border-radius: 10px; background: rgba(255,255,255,.12); border: 1px solid currentColor;}
+.dwp-studio__mock-section h4 {font-size: 16px; margin: 0 0 8px}
+.dwp-studio__mock-section p {line-height: 1.7; opacity: .85; margin: 0}
+.dwp-studio__mock-section li {margin-block: 5px;}
+.dwp-studio__success {font-size: 13px; color: var(--gd-success-text);}
+.dwp-studio__success a {margin-inline: 8px;}
+@media(max-width:500px) {.dwp-studio__body {padding: 12px} .dwp-studio__mock-grid {grid-template-columns: 1fr} }
