@@ -10,13 +10,27 @@
   },
   "authority": {
     "title": "Support authority level",
-    "hint": "Decide how much freedom support has. Sensitive actions need your approval at every level.",
-    "active": "Active"
+    "hint": "Choose the assistant’s authority for this site. Only YOLO skips per-action approval for known tools.",
+    "active": "Active",
+    "yoloWarning": "Warning: YOLO allows known actions, including sensitive changes, without individual approval. Enable only for a site you intend to delegate."
   },
   "tiers": {
-    "report": { "title": "Report only", "desc": "Observe and suggest only; nothing is changed." },
-    "confirm": { "title": "With approval", "desc": "Prepares the fix and waits for your approval." },
-    "auto": { "title": "Automatic", "desc": "Handles low-risk work on its own; sensitive actions still need approval." }
+    "report": {
+      "title": "Report only",
+      "desc": "Observe and suggest only; nothing is changed."
+    },
+    "confirm": {
+      "title": "With approval",
+      "desc": "Prepares the fix and waits for your approval."
+    },
+    "auto": {
+      "title": "Automatic",
+      "desc": "Handles low-risk work on its own; sensitive actions still need approval."
+    },
+    "yolo": {
+      "title": "YOLO",
+      "desc": "Run known site tools without per-action approval; unknown tools remain guarded."
+    }
   },
   "sensitive": {
     "title": "Actions that always need approval",

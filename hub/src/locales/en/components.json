@@ -17,7 +17,8 @@
   "authority": {
     "report": "Report only",
     "confirm": "With approval",
-    "auto": "Automatic"
+    "auto": "Automatic",
+    "yolo": "YOLO"
   },
   "notMeasured": {
     "noNumbers": "We show no number here, so it can't be mistaken for real data."

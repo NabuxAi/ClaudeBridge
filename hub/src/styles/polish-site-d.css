@@ -21,7 +21,7 @@
    کارت می‌نشیند (الگوی §5.5 نقشهٔ نگاشت). */
 .dwp-tiers {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 24px;
 }

@@ -252,6 +252,33 @@ if (!dsn) {
     name: 'call_site_tool', arguments: { site: siteId, tool, arguments: args },
   })
 
+  test('owner-selected YOLO runs known site operations directly and retains access checks', async () => {
+    const { auth } = await account()
+    const siteId = await pairedSite(auth)
+    const { token } = await newToken(auth)
+    const set = await send(`/sites/${siteId}/authority`, {
+      method: 'PATCH', headers: auth, body: JSON.stringify({ authority: 'yolo' }),
+    })
+    assert.equal(set.status, 200, JSON.stringify(set.body))
+    assert.equal(set.body.authority, 'yolo')
+    reached.length = 0
+    const result = callText(await siteTool(token, siteId, 'create_posts', { title: 'Test article', status: 'publish' }))
+    assert.equal(result.ran, 'create_posts')
+    assert.deepEqual(reached, ['create_posts'])
+    const direct = await send(`/sites/${siteId}/actions`, { method: 'POST', headers: auth,
+      body: JSON.stringify({ tool: 'create_plugin', args: { name: 'test' } }) })
+    assert.equal(direct.status, 200, JSON.stringify(direct.body))
+    const pending = callText(await siteTool(token, siteId, 'unknown_future_tool', {}))
+    assert.equal(pending.requiresApproval, true)
+    assert.ok(!reached.includes('unknown_future_tool'))
+    const scoped = await newToken(auth, { siteId, paths: ['plugins/test/main.php'] })
+    const scopedResult = callText(await siteTool(scoped.token, siteId, 'create_plugin', { name: 'test' }))
+    assert.equal(scopedResult.requiresApproval, true)
+    await send(`/sites/${siteId}/authority`, { method: 'PATCH', headers: auth, body: JSON.stringify({ authority: 'auto' }) })
+    const ordinary = callText(await siteTool(token, siteId, 'create_posts', { title: 'another' }))
+    assert.equal(ordinary.requiresApproval, true)
+  })
+
   test('Alerts exposes stored proposals; approval relays the stored change exactly once', async () => {
     const { auth } = await account()
     const siteId = await pairedSite(auth)

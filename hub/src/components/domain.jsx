@@ -6,6 +6,7 @@ const AUTHORITY = {
   report: { icon: 'eye', label: 'components.authority.report' },
   confirm: { icon: 'user-check', label: 'components.authority.confirm' },
   auto: { icon: 'zap', label: 'components.authority.auto' },
+  yolo: { icon: 'zap', label: 'components.authority.yolo' },
 }
 
 export function AuthorityBadge({ level, size = 'md', showIcon = true, label, className = '' }) {

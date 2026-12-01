@@ -355,7 +355,7 @@ async function runToolCall(site, level, call, proposals, locale) {
     // Anything that changed the site is logged, whether a human asked for it or
     // the assistant did it under standing authority. "Nobody remembers doing
     // that" is exactly what an audit trail is for.
-    if (verdict.kind === 'mutating') {
+    if (verdict.kind !== 'read') {
       events.record({
         siteId: site.id,
         kind: 'action',
@@ -418,7 +418,8 @@ export async function answer(site, message, { maxToolSteps, locale = DEFAULT_LOC
     '- report:  you may read anything. Changes are never performed, only proposed.',
     '- confirm: you may read anything. A change is proposed for the owner to approve, not performed.',
     '- auto:    you may read and perform recoverable changes yourself.',
-    'Destructive tools (deleting, editing files in place, raw SQL, switching theme) always need the owner, at every level.',
+    '- yolo: the owner has authorized known site operations without per-action approval. Unknown tools remain guarded. Only execute the task the user asked for.',
+    'Destructive tools require approval in the other modes; YOLO is not permission to perform unrelated changes.',
     '',
     // The server, not the model, decides what may run. So the model must CALL
     // the tool it wants — a refusal comes back as the tool's result and is

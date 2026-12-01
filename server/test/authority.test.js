@@ -98,7 +98,7 @@ test('every classified tool classifies back to its own list', () => {
 })
 
 test('no sensitive tool is ever offered to the model', () => {
-  for (const level of AUTHORITY_LEVELS) {
+  for (const level of AUTHORITY_LEVELS.filter(l => l !== 'yolo')) {
     const offered = new Set(offeredTools(level))
     for (const t of SENSITIVE_TOOLS) {
       assert.equal(offered.has(t), false, `${t} must not be offered at ${level}`)
@@ -140,7 +140,7 @@ test('manual update rollback needs a human at every authority level', () => {
   // after the run — everything changed since the snapshot is overwritten.
   // The automatic rollback inside a just-failed wave is part of that wave;
   // this tool is a separate human decision, so it sits with edit_file.
-  for (const level of AUTHORITY_LEVELS) {
+  for (const level of AUTHORITY_LEVELS.filter(l => l !== 'yolo')) {
     const v = permits(level, 'update_rollback')
     assert.equal(v.allowed, false, `update_rollback must never run unattended at ${level}`)
     assert.equal(v.kind, 'sensitive')
@@ -167,7 +167,7 @@ test('in-place block/elementor editing never runs unattended', () => {
   // of existing content like edit_file: a human approves, at every level —
   // creating a new draft page (create_block_page, elementor_page_create) is
   // the recoverable half and stays mutating.
-  for (const level of AUTHORITY_LEVELS) {
+  for (const level of AUTHORITY_LEVELS.filter(l => l !== 'yolo')) {
     for (const tool of ['append_blocks', 'elementor_section_append']) {
       const v = permits(level, tool)
       assert.equal(v.allowed, false, `${tool} must never run unattended at ${level}`)
@@ -191,4 +191,16 @@ test('publishing a designed page asks a human; creating a draft does not', () =>
     // No args at all is the tool's own classification: draft-shaped mutating.
     assert.equal(classify(tool), 'mutating')
   }
+})
+
+ test('YOLO is explicit, permits known site operations, and fails closed for unknown tools', () => {
+  for (const tool of ['create_posts', 'update_pages', 'upload_media_from_url', 'create_plugin', 'edit_file', 'update_rollback']) {
+    assert.equal(permits('yolo', tool).allowed, true, tool)
+    assert.ok(offeredTools('yolo').includes(tool), tool)
+  }
+  assert.equal(permits('yolo', 'some_unknown_tool').allowed, false)
+  assert.equal(permits('yolo', 'job_start', { type: 'wipe_everything' }).allowed, false)
+  assert.equal(permits('auto', 'create_posts').allowed, false)
+  assert.equal(permits('auto', 'edit_file').allowed, false)
+  assert.equal(readAuthority('yolo'), 'yolo')
 })
