@@ -7,6 +7,8 @@ import { site as siteApi } from '../../lib/api.js'
 import { t, date } from '../../lib/i18n.js'
 import Trans from '../../components/Trans.jsx'
 import DigiMascot from '../../components/DigiMascot.jsx'
+import DesignStudio from '../../components/DesignStudio.jsx'
+import WorkflowLibrary from '../../components/WorkflowLibrary.jsx'
 
 // Keys, translated at render time.
 const SUGGESTIONS = [
@@ -63,8 +65,10 @@ export default function Assistant() {
   const [editingTitle, setEditingTitle] = useState(false)
   const [titleInput, setTitleInput] = useState('')
   const [notificationBanner, setNotificationBanner] = useState(null)
+  const [studioSignal, setStudioSignal] = useState(0)
 
   const scrollRef = useRef(null)
+  const composerRef = useRef(null)
   const pollingRef = useRef(null)
   const bannerTimerRef = useRef(null)
   const activeIdRef = useRef(null)
@@ -365,6 +369,17 @@ export default function Assistant() {
   return (
     <>
       <PageHead title={t('assistant.title')} subtitle={t('assistant.subtitle')} />
+      <DesignStudio key={siteId + '-' + studioSignal} siteId={siteId} openSignal={studioSignal} />
+      <WorkflowLibrary onStudio={() => {
+          setStudioSignal((n) => n + 1)
+          window.requestAnimationFrame(() => document.getElementById('dwp-design-studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+        }}
+        onSelect={(prompt) => {
+          setInput(prompt)
+          composerRef.current?.focus()
+          composerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+        }} />
+
       <div style={{ width: 164, marginInlineStart: 'auto', marginBlock: '-12px 4px', pointerEvents: 'auto' }} aria-label={t('assistant.mascotLabel')}>
         <DigiMascot state={(sending || activeConv?.status === 'processing') ? 'busy' : (sendNotice || convError || listError) ? 'error' : 'idle'} />
       </div>
@@ -706,6 +721,7 @@ export default function Assistant() {
               border: '1px solid var(--gd-border)', borderRadius: 'var(--gd-radius-pill)', paddingBlock: 6, paddingInlineStart: 16, paddingInlineEnd: 8,
             }}>
               <input
+                ref={composerRef}
                 type="text"
                 placeholder={t('assistant.inputPlaceholder')}
                 value={input}

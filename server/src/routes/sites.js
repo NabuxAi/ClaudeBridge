@@ -9,6 +9,8 @@ import { provenanceFor, updatesFromStatus } from '../live.js'
 import * as events from '../events.js'
 import * as proposals from '../proposals.js'
 import * as assistant from '../assistant.js'
+import { generateDesign, createDesignDraft, designStudioReady, DesignStudioError } from '../design-studio.js'
+import { inspectBuilders } from '../design-builders.js'
 import * as conversations from '../conversations.store.js'
 import { isSensitive, isYoloTool, AUTHORITY_LEVELS, SENSITIVE_SET, SENSITIVE_TOOLS, localizeReason } from '../authority.js'
 // The backup-download capability token is minted here (`/backups/:id/token`).
@@ -1481,6 +1483,48 @@ router.post('/sites/:id/actions', async (req, res, next) => {
     }
     res.json({ ok: true, relayed: false, action: op, note: req.t('sites.simulated') })
   } catch (e) { next(e) }
+})
+
+// Design Studio: authenticated live-site adapters, no theme mutations.
+// Builder discovery may inspect installed plugins/themes; only managers can use it.
+// Image payloads are bounded by app JSON limit and validated in design-studio.js.
+router.get('/sites/:id/design-studio/builders', async (req, res, next) => {
+  try {
+    const site = await loadManagerSite(req, res)
+    if (!site) return
+    const readiness = designStudioReady(site)
+    if (!readiness.paired) return res.json({ ...readiness, builders: [], recommended: null })
+    const discovered = await inspectBuilders(site)
+    res.json({ ...readiness, ...discovered })
+  } catch (e) { next(e) }
+})
+
+router.post('/sites/:id/design-studio/preview', async (req, res, next) => {
+  try {
+    const site = await loadManagerSite(req, res)
+    if (!site) return
+    const result = await generateDesign(site, req.user.sub, req.body || {})
+    res.json(result)
+  } catch (e) {
+    if (e instanceof DesignStudioError) return res.status(e.status).json({ message: e.message })
+    next(e)
+  }
+})
+
+router.post('/sites/:id/design-studio/draft', async (req, res, next) => {
+  try {
+    const site = await loadManagerSite(req, res)
+    if (!site) return
+    const id = req.body?.id
+    if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) {
+      return res.status(400).json({ message: 'A valid design preview id is required.' })
+    }
+    const result = await createDesignDraft(site, req.user.sub, id)
+    res.status(201).json(result)
+  } catch (e) {
+    if (e instanceof DesignStudioError) return res.status(e.status).json({ message: e.message })
+    next(e)
+  }
 })
 
 router.post('/sites/:id/assistant', async (req, res, next) => {

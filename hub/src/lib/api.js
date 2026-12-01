@@ -440,6 +440,18 @@ export function site(siteId) {
       (message) => mock.askGuardian(siteId, message),
       (message) => http(p('/assistant'), { method: 'POST', body: { message } })
     ),
+    designBuilders: call(
+      () => Promise.resolve({ configured:false, paired:false, recommended:null, builders:[] }),
+      () => http(p('/design-studio/builders'))
+    ),
+    designPreview: call(
+      () => Promise.reject(new ApiError('Connect a real WordPress site to use Design Studio.',503)),
+      (body) => http(p('/design-studio/preview'), {method:'POST',body})
+    ),
+    designDraft: call(
+      () => Promise.reject(new ApiError('Connect a real WordPress site to use Design Studio.',503)),
+      (id) => http(p('/design-studio/draft'), {method:'POST',body:{id}})
+    ),
     // Assistant persistent conversations
     listConversations: call(
       () => Promise.resolve({ conversations: [] }),
