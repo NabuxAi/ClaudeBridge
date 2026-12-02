@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP Claude Bridge
  * Description: Turns this WordPress site into a full self-hosted MCP server — edit theme AND plugin files, create plugins, activate themes/plugins, draft preview, cache flush, PLUS complete WordPress + WooCommerce control via a generic REST proxy. Connects to Claude via OAuth using WordPress's native, revocable Application Passwords, or a scoped static Bearer token sent in the Authorization header. Ships a cookbook of ready-to-paste recipes shown right on the WordPress Dashboard, and exposes several fallback connection modes (REST, admin-ajax, query-var; JSON or SSE) so it can still connect when a host or security layer blocks one path. Free alternative to WPVibe.
- * Version: 3.9.6
+ * Version: 3.9.7
  * Author: Account City
  * License: GPLv2 or later
  * Text Domain: wp-claude-bridge
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CB_VERSION', '3.9.6' );
+define( 'CB_VERSION', '3.9.7' );
 define( 'CB_TOKEN_OPTION', 'cb_mcp_token' ); // Legacy plaintext option.
 define( 'CB_TOKEN_HASH_OPTION', 'cb_mcp_token_sha256' );
 define( 'CB_SCOPE_OPTION', 'cb_mcp_token_scope' );
@@ -5541,17 +5541,41 @@ add_action( 'rest_api_init', function () {
 add_action( 'wp_ajax_cb_mcp', 'cb_mcp_run_raw' );
 add_action( 'wp_ajax_nopriv_cb_mcp', 'cb_mcp_run_raw' );
 
-/* Fallback transport 2: query-var endpoint (Bearer header/OAuth only). */
+/* Fallback transport 2: query-var endpoint; DigiWP also supports /mcp.
+ * Both use the existing raw transport and its unchanged authentication policy.
+ */
 add_action( 'init', 'cb_mcp_altroute', 1 );
+/** Reserve the short path only in the self-hosted DigiWP distribution. */
+function cb_mcp_short_url() {
+	return basename( __FILE__ ) === 'digiwp-ai-bridge.php' ? home_url( '/mcp' ) : '';
+}
+function cb_mcp_is_short_route() {
+	$url = cb_mcp_short_url();
+	if ( ! $url || ! isset( $_SERVER['REQUEST_URI'] ) ) {
+		return false;
+	}
+	$path = wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH );
+	$expected = wp_parse_url( $url, PHP_URL_PATH );
+	return is_string( $path ) && is_string( $expected ) && ( $path === $expected || $path === $expected . '/' );
+}
 function cb_mcp_altroute() {
-	if ( ! isset( $_GET['cb_mcp'] ) ) {
+	$short = cb_mcp_is_short_route();
+	if ( ! $short && ! isset( $_GET['cb_mcp'] ) ) {
 		return;
 	}
 	$m = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'GET';
 	if ( $m === 'POST' || $m === 'OPTIONS' ) {
 		cb_mcp_run_raw(); // handles auth + dispatch, then exits
 	}
+	if ( $short && $m !== 'GET' && $m !== 'HEAD' ) {
+		nocache_headers();
+		header( 'Allow: GET, HEAD, POST, OPTIONS' );
+		status_header( 405 );
+		exit;
+	}
 	// GET probe: return the same status as the REST GET transport.
+	nocache_headers();
+	header( 'Referrer-Policy: no-referrer' );
 	$cb_info = cb_mcp_get_info();
 	status_header( $cb_info->get_status() );
 	header( 'Content-Type: application/json; charset=utf-8' );
@@ -6001,7 +6025,7 @@ function cb_mcp_get_info() {
 			'rest_alias' => array( rest_url( 'claude-bridge/v1/sse' ), rest_url( 'claude-bridge/v1/rpc' ) ),
 			'admin_ajax' => admin_url( 'admin-ajax.php?action=cb_mcp' ),
 			'query_var'  => home_url( '/?cb_mcp=1' ),
-		),
+		) + ( cb_mcp_short_url() ? array( 'short' => cb_mcp_short_url() ) : array() ),
 		'auth'      => array( 'Authorization: Bearer <token>', 'OAuth (Application Passwords)', 'logged-in admin cookie', 'Hub HMAC signature' ),
 	), 200 );
 }
@@ -7216,6 +7240,9 @@ function cb_settings_page() {
 		<p><?php esc_html_e( 'All fallback endpoints require secure Authorization or OAuth. URL and form tokens are rejected.', 'wp-claude-bridge' ); ?></p>
 		<table class="form-table">
 			<tr><th><?php esc_html_e( 'Primary (REST)', 'wp-claude-bridge' ); ?></th><td><code><?php echo esc_html( $mcp ); ?></code></td></tr>
+			<?php if ( cb_mcp_short_url() ) : ?>
+			<tr><th>/mcp</th><td><code><?php echo esc_html( cb_mcp_short_url() ); ?></code></td></tr>
+			<?php endif; ?>
 			<tr><th><?php esc_html_e( 'REST aliases', 'wp-claude-bridge' ); ?></th><td><code><?php echo esc_html( rest_url( 'claude-bridge/v1/sse' ) ); ?></code> · <code><?php echo esc_html( rest_url( 'claude-bridge/v1/rpc' ) ); ?></code></td></tr>
 			<tr><th>admin-ajax</th><td><code><?php echo esc_html( admin_url( 'admin-ajax.php?action=cb_mcp' ) ); ?></code> <span class="description"><?php echo wp_kses_post( __( '— when <code>/wp-json/</code> REST routes are disabled', 'wp-claude-bridge' ) ); ?></span></td></tr>
 			<tr><th><?php esc_html_e( 'Query-var', 'wp-claude-bridge' ); ?></th><td><code><?php echo esc_html( home_url( '/?cb_mcp=1' ) ); ?></code> <span class="description"><?php esc_html_e( '— when the REST API is fully off', 'wp-claude-bridge' ); ?></span></td></tr>
