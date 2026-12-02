@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌉 WP Claude Bridge
+# 🌉 WP Agentra
 
 ### Превратите любой сайт на WordPress в полноценный самостоятельно размещаемый **MCP-сервер** — и позвольте Claude управлять им.
 
@@ -34,7 +34,7 @@
 
 ## ⚡ Что это такое?
 
-`WP Claude Bridge` — это **один PHP-файл**, который вы помещаете на любой сайт WordPress. Он предоставляет полноценный сервер [Model Context Protocol](https://modelcontextprotocol.io), чтобы **Claude (или любой MCP-клиент) мог управлять всем вашим сайтом** — читать и записывать файлы, создавать плагины, управлять контентом, работать с WooCommerce, выполнять запросы к базе данных, очищать кэши.
+`WP Agentra` — это **один PHP-файл**, который вы помещаете на любой сайт WordPress. Он предоставляет полноценный сервер [Model Context Protocol](https://modelcontextprotocol.io), чтобы **Claude (или любой MCP-клиент) мог управлять всем вашим сайтом** — читать и записывать файлы, создавать плагины, управлять контентом, работать с WooCommerce, выполнять запросы к базе данных, очищать кэши.
 
 Никакого SaaS. Никакой ежемесячной платы. Никакого внешнего прокси. **Ваш сервер, ваши данные, ваши правила.** Бесплатная открытая альтернатива WPVibe и EasyMCP.
 
@@ -63,9 +63,9 @@
 
 ## 🚀 Установка
 
-1. **Скачайте** `wp-claude-bridge.php` (или упакуйте его в `wp-claude-bridge.zip`).
+1. **Скачайте** `wp-agentra.php` (или упакуйте его в `wp-claude-bridge.zip`).
 2. Админка WordPress → **Плагины → Добавить новый → Загрузить плагин** → установите и активируйте.
-3. Перейдите в **Инструменты → Claude Bridge** и скопируйте **готовый URL с токеном**:
+3. Перейдите в **Инструменты → WP Agentra** и скопируйте **готовый URL с токеном**:
    ```
    https://your-site.com/wp-json/claude-bridge/v1/mcp?token=XXXXXXXX
    ```
@@ -128,7 +128,7 @@ PR, issues и идеи **очень приветствуются** — прое�
 
 ```bash
 git clone https://github.com/<you>/wp-claude-bridge.git
-# Drop wp-claude-bridge.php into wp-content/plugins/wp-claude-bridge/ on a local WP, activate, hack away.
+# Drop wp-agentra.php into wp-content/plugins/wp-claude-bridge/ on a local WP, activate, hack away.
 ```
 
 **Хорошие первые вклады:**

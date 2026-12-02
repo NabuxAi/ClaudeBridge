@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: WP Claude Bridge
- * Description: Turns this WordPress site into a full self-hosted MCP server — edit theme AND plugin files, create plugins, activate themes/plugins, draft preview, cache flush, PLUS complete WordPress + WooCommerce control via a generic REST proxy. Connects to Claude via OAuth using WordPress's native, revocable Application Passwords, or a scoped static Bearer token sent in the Authorization header. Ships a cookbook of ready-to-paste recipes shown right on the WordPress Dashboard, and exposes several fallback connection modes (REST, admin-ajax, query-var; JSON or SSE) so it can still connect when a host or security layer blocks one path. Free alternative to WPVibe.
- * Version: 3.9.7
+ * Plugin Name: WP Agentra
+ * Description: Turns this WordPress site into a full self-hosted MCP server — edit theme AND plugin files, create plugins, activate themes/plugins, draft preview, cache flush, PLUS complete WordPress + WooCommerce control via a generic REST proxy. Connects to MCP clients via OAuth using WordPress's native, revocable Application Passwords, or a scoped static Bearer token sent in the Authorization header. Ships a cookbook of ready-to-paste recipes shown right on the WordPress Dashboard, and exposes several fallback connection modes (REST, admin-ajax, query-var; JSON or SSE) so it can still connect when a host or security layer blocks one path.
+ * Version: 3.9.8
  * Author: Account City
  * License: GPLv2 or later
  * Text Domain: wp-claude-bridge
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CB_VERSION', '3.9.7' );
+define( 'CB_VERSION', '3.9.8' );
 define( 'CB_TOKEN_OPTION', 'cb_mcp_token' ); // Legacy plaintext option.
 define( 'CB_TOKEN_HASH_OPTION', 'cb_mcp_token_sha256' );
 define( 'CB_SCOPE_OPTION', 'cb_mcp_token_scope' );
@@ -2424,7 +2424,7 @@ function cb_op_render_page( $args ) {
 		'timeout'     => 30,
 		'sslverify'   => false,
 		'redirection' => 3,
-		'headers'     => array( 'User-Agent' => 'ClaudeBridgeRender/1.0', 'Cache-Control' => 'no-cache' ),
+		'headers'     => array( 'User-Agent' => 'WPAgentraRender/1.0', 'Cache-Control' => 'no-cache' ),
 	) );
 	if ( is_wp_error( $resp ) ) {
 		return new WP_Error( 'cb_render_fetch', $resp->get_error_message() );
@@ -2503,7 +2503,7 @@ function cb_conflict_health( $url, $expect, $forbid ) {
 		'timeout'     => 25,
 		'sslverify'   => false,
 		'redirection' => 3,
-		'headers'     => array( 'User-Agent' => 'ClaudeBridgeConflictScan/1.0', 'Cache-Control' => 'no-cache' ),
+		'headers'     => array( 'User-Agent' => 'WPAgentraConflictScan/1.0', 'Cache-Control' => 'no-cache' ),
 	) );
 	if ( is_wp_error( $resp ) ) {
 		return array( 'healthy' => false, 'code' => 0, 'reason' => 'fetch_error: ' . $resp->get_error_message(), 'len' => 0 );
@@ -3313,7 +3313,7 @@ function cb_job_perf( $job ) {
 		'timeout'     => 45,
 		'sslverify'   => false,
 		'redirection' => 3,
-		'headers'     => array( 'User-Agent' => 'ClaudeBridgePerf/1.0', 'Cache-Control' => 'no-cache' ),
+		'headers'     => array( 'User-Agent' => 'WPAgentraPerf/1.0', 'Cache-Control' => 'no-cache' ),
 	) );
 
 	$page = get_transient( 'cb_perf_result_' . $token );
@@ -5490,7 +5490,7 @@ function cb_rest_permission() {
 }
 
 add_action( 'rest_api_init', function () {
-	$ns = 'claude-bridge/v1';
+	foreach ( array( 'wp-agentra/v1', 'claude-bridge/v1' ) as $ns ) {
 
 	register_rest_route( $ns, '/tool/(?P<name>[a-z_]+)', array(
 		'methods'             => 'POST',
@@ -5535,19 +5535,23 @@ add_action( 'rest_api_init', function () {
 			),
 		) );
 	}
+	}
 } );
 
 /* Fallback transport 1: admin-ajax (Bearer header/OAuth only; URL tokens disabled). */
 add_action( 'wp_ajax_cb_mcp', 'cb_mcp_run_raw' );
 add_action( 'wp_ajax_nopriv_cb_mcp', 'cb_mcp_run_raw' );
 
-/* Fallback transport 2: query-var endpoint; DigiWP also supports /mcp.
+/* Fallback transport 2: query-var endpoint; Agentra and DigiWP support /mcp.
  * Both use the existing raw transport and its unchanged authentication policy.
  */
 add_action( 'init', 'cb_mcp_altroute', 1 );
 /** Reserve the short path only in the self-hosted DigiWP distribution. */
+function cb_agentra_server_name() {
+	return in_array( basename( __FILE__ ), array( 'wp-agentra.php', 'wpagentra-connector.php' ), true ) ? 'wp-agentra' : 'wp-claude-bridge';
+}
 function cb_mcp_short_url() {
-	return basename( __FILE__ ) === 'digiwp-ai-bridge.php' ? home_url( '/mcp' ) : '';
+	return in_array( basename( __FILE__ ), array( 'digiwp-ai-bridge.php', 'wp-agentra.php', 'wpagentra-connector.php' ), true ) ? home_url( '/mcp' ) : '';
 }
 function cb_mcp_is_short_route() {
 	$url = cb_mcp_short_url();
@@ -5906,7 +5910,7 @@ function cb_mcp_auth_failed() {
     $alert = array( 'time' => time(), 'source' => substr( $key, 8, 12 ), 'attempts' => $count );
     update_option( CB_AUTH_ALERT_OPTION, $alert, false );
     do_action( 'cb_mcp_auth_rate_limited', $alert );
-    error_log( '[ClaudeBridge] blocked authentication attempts; source=' . $alert['source'] );
+    error_log( '[WPAgentra] blocked authentication attempts; source=' . $alert['source'] );
   }
 }
 function cb_mcp_auth_status() { return cb_mcp_auth_limited() ? 429 : 401; }
@@ -5950,7 +5954,7 @@ function cb_mcp_authenticate( $authorization ) {
   return $valid;
 }
 add_filter( 'rest_post_dispatch', function ( $response, $server, $request ) {
-  if ( strpos( $request->get_route(), '/claude-bridge/v1/' ) === 0 && $response instanceof WP_HTTP_Response ) {
+  if ( ( strpos( $request->get_route(), '/claude-bridge/v1/' ) === 0 || strpos( $request->get_route(), '/wp-agentra/v1/' ) === 0 ) && $response instanceof WP_HTTP_Response ) {
     $response->header( 'Cache-Control', 'private, no-store, max-age=0' );
     $response->header( 'Referrer-Policy', 'no-referrer' );
   }
@@ -6017,11 +6021,12 @@ function cb_mcp_get_info() {
 		return new WP_REST_Response( array( 'error' => 'Do not transmit authentication tokens in URL or form parameters.' ), 400 );
 	}
 	return new WP_REST_Response( array(
-		'server'    => 'wp-claude-bridge',
+		'server'    => cb_agentra_server_name(),
 		'version'   => CB_VERSION,
 		'transport' => 'POST JSON-RPC 2.0. JSON response by default; append ?transport=sse for a Server-Sent-Events response.',
 		'endpoints' => array(
 			'rest'       => rest_url( 'claude-bridge/v1/mcp' ),
+			'agentra'    => rest_url( 'wp-agentra/v1/mcp' ),
 			'rest_alias' => array( rest_url( 'claude-bridge/v1/sse' ), rest_url( 'claude-bridge/v1/rpc' ) ),
 			'admin_ajax' => admin_url( 'admin-ajax.php?action=cb_mcp' ),
 			'query_var'  => home_url( '/?cb_mcp=1' ),
@@ -6093,7 +6098,7 @@ function cb_mcp_dispatch( $body ) {
 						'resources' => new stdClass(),
 						'prompts'   => new stdClass(),
 					),
-					'serverInfo'      => array( 'name' => 'wp-claude-bridge', 'version' => CB_VERSION ),
+					'serverInfo'      => array( 'name' => cb_agentra_server_name(), 'version' => CB_VERSION ),
 				),
 			);
 
@@ -6186,7 +6191,7 @@ function cb_mcp_authorized_any() {
  * Password / logged-in access is refused. The plugin becomes a pure bridge:
  * things only happen through YOUR server (the "relay"), never on the site
  * directly. Backward-compatible — existing installs are unaffected until an
- * admin turns it on under Tools -> Claude Bridge.
+ * admin turns it on under Tools -> WP Agentra.
  * ========================================================================== */
 
 /** Current connector config, with defaults. */
@@ -7103,7 +7108,7 @@ function cb_oauth_issue( $user_id, $client_id, $app_password = '' ) {
  * ========================================================================== */
 
 add_action( 'admin_menu', function () {
-	add_management_page( 'Claude Bridge', 'Claude Bridge', 'manage_options', 'claude-bridge', 'cb_settings_page' );
+	add_management_page( 'WP Agentra', 'WP Agentra', 'manage_options', 'claude-bridge', 'cb_settings_page' );
 } );
 
 add_action( 'admin_init', function () {
@@ -7160,10 +7165,10 @@ function cb_settings_page() {
 	cb_mcp_migrate_token();
 	if ( ! get_option( CB_TOKEN_HASH_OPTION ) ) cb_mcp_issue_token();
 	$token_once = isset( $GLOBALS['cb_mcp_new_token_once'] ) ? $GLOBALS['cb_mcp_new_token_once'] : '';
-	$mcp = rest_url( 'claude-bridge/v1/mcp' );
+	$mcp = rest_url( 'wp-agentra/v1/mcp' );
 	?>
 	<div class="wrap">
-		<h1>WP Claude Bridge <span style="font-size:13px;color:#888">v<?php echo esc_html( CB_VERSION ); ?></span></h1>
+		<h1>WP Agentra <span style="font-size:13px;color:#888">v<?php echo esc_html( CB_VERSION ); ?></span></h1>
 		<p><?php esc_html_e( 'This site is now a self-hosted MCP server: theme & plugin file editing, plugin creation, theme/plugin activation, preview, cache, and full WordPress + WooCommerce control (90+ tools).', 'wp-claude-bridge' ); ?></p>
 
     <h2 style="margin-top:24px"><?php esc_html_e( 'Secure MCP connection: Bearer header or OAuth', 'wp-claude-bridge' ); ?></h2>
@@ -8332,7 +8337,7 @@ add_action( 'admin_menu', function () {
 
 add_action( 'wp_dashboard_setup', function () {
 	if ( current_user_can( 'manage_options' ) ) {
-		wp_add_dashboard_widget( 'cb_dashboard_widget', 'Claude Bridge', 'cb_dashboard_widget' );
+		wp_add_dashboard_widget( 'cb_dashboard_widget', 'WP Agentra', 'cb_dashboard_widget' );
 	}
 } );
 

@@ -1,4 +1,4 @@
-# WP Claude Bridge v3.5 — کلون کامل و رایگان WpVibe + EasyMCP
+# WP Agentra v3.5 — کلون کامل و رایگان WpVibe + EasyMCP
 
 سایت وردپرسی شما را به یک **سرور MCP خودمیزبان با ۱۰۰+ ابزار** تبدیل می‌کند.
 اتصال با **URL حاوی توکن** (بدون هدر)، یا **OAuth مبتنی بر Application Password نیتیوِ وردپرس** (قابل‌ابطال — جدید در v3.2).
@@ -9,7 +9,7 @@
 ## سه روش اتصال
 
 ### ۱) ساده‌ترین: توکن داخل URL (بدون هدر) — مطمئن‌ترین راه
-برو **ابزارها → Claude Bridge**، **URL آماده با توکن** را کپی کن و در Claude به‌عنوان Custom Connector بچسبان:
+برو **ابزارها → WP Agentra**، **URL آماده با توکن** را کپی کن و در Claude به‌عنوان Custom Connector بچسبان:
 `https://YOURSITE/wp-json/claude-bridge/v1/mcp?token=XXXXXXXX`
 توکن داخل URL است؛ هیچ لاگین/کپچا/هدری لازم نیست.
 

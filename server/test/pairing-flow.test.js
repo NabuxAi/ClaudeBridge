@@ -89,7 +89,7 @@ if (!dsn) {
     return { captchaId: body.id, captchaAnswer: String(answer) }
   }
 
-  /** Sign a body exactly as wp-claude-bridge.php does. */
+  /** Sign a body exactly as wp-agentra.php does. */
   const signAs = (secret, body) => {
     const timestamp = Math.floor(Date.now() / 1000).toString()
     const nonce = crypto.randomBytes(16).toString('hex')

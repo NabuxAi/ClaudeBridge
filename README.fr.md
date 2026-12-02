@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌉 WP Claude Bridge
+# 🌉 WP Agentra
 
 ### Transformez n'importe quel site WordPress en un véritable **serveur MCP** auto-hébergé — et laissez Claude le piloter.
 
@@ -34,7 +34,7 @@
 
 ## ⚡ Qu'est-ce que c'est ?
 
-`WP Claude Bridge` est un **fichier PHP unique** que vous déposez dans n'importe quel site WordPress. Il expose un serveur [Model Context Protocol](https://modelcontextprotocol.io) complet pour que **Claude (ou tout client MCP) puisse piloter l'intégralité de votre site** — lire et écrire des fichiers, créer des extensions, gérer le contenu, piloter WooCommerce, interroger la base de données, vider les caches.
+`WP Agentra` est un **fichier PHP unique** que vous déposez dans n'importe quel site WordPress. Il expose un serveur [Model Context Protocol](https://modelcontextprotocol.io) complet pour que **Claude (ou tout client MCP) puisse piloter l'intégralité de votre site** — lire et écrire des fichiers, créer des extensions, gérer le contenu, piloter WooCommerce, interroger la base de données, vider les caches.
 
 Pas de SaaS. Pas d'abonnement mensuel. Pas de proxy externe. **Votre serveur, vos données, vos règles.** Une alternative libre et ouverte à WPVibe et EasyMCP.
 
@@ -63,9 +63,9 @@ Pas de SaaS. Pas d'abonnement mensuel. Pas de proxy externe. **Votre serveur, vo
 
 ## 🚀 Installation
 
-1. **Téléchargez** `wp-claude-bridge.php` (ou compressez-le en `wp-claude-bridge.zip`).
+1. **Téléchargez** `wp-agentra.php` (ou compressez-le en `wp-claude-bridge.zip`).
 2. Administration WordPress → **Extensions → Ajouter → Téléverser une extension** → installez et activez.
-3. Allez dans **Outils → Claude Bridge** et copiez l'**URL prête à l'emploi avec jeton** :
+3. Allez dans **Outils → WP Agentra** et copiez l'**URL prête à l'emploi avec jeton** :
    ```
    https://your-site.com/wp-json/claude-bridge/v1/mcp?token=XXXXXXXX
    ```
@@ -128,7 +128,7 @@ Les PRs, les tickets et les idées sont **très bienvenus** — ce projet est co
 
 ```bash
 git clone https://github.com/<you>/wp-claude-bridge.git
-# Drop wp-claude-bridge.php into wp-content/plugins/wp-claude-bridge/ on a local WP, activate, hack away.
+# Drop wp-agentra.php into wp-content/plugins/wp-claude-bridge/ on a local WP, activate, hack away.
 ```
 
 **Bonnes premières contributions :**

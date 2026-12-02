@@ -4,8 +4,8 @@ The **واسط** — the only backend the hub talks to, and the only thing that 
 to the managed sites. It completes the architecture:
 
 ```
-شما → Hub (React)  ──►  THIS server  ──►  WP Claude Bridge connector  ──►  managed WP site
-        hub/                server/            (wp-claude-bridge.php)
+شما → Hub (React)  ──►  THIS server  ──►  WP Agentra connector  ──►  managed WP site
+        hub/                server/            (wp-agentra.php)
 ```
 
 The hub sends no site URLs or tokens; it calls this server, which stores each
@@ -36,7 +36,7 @@ Set `LIVE=1` to relay reads/actions to live paired sites.
 
 1. Hub → **افزودن سایت** (`POST /v1/sites`) → the response returns a one-time
    **shared secret** + **server URL**.
-2. On the target site: install WP Claude Bridge → **Tools → Claude Bridge →
+2. On the target site: install WP Agentra → **Tools → WP Agentra →
    Hub Connector Mode** → enable, paste the server URL + secret, save.
    (Optional: tick "announce this site" → the plugin signs & POSTs
    `/v1/connector/register`, which this server verifies and marks paired.)

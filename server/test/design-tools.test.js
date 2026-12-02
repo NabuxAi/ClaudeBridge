@@ -24,9 +24,9 @@ import { READ_TOOLS, MUTATING_TOOLS, SENSITIVE_TOOLS } from '../src/authority.js
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const sources = [
-  'wp-claude-bridge.php',
+  'wp-agentra.php',
   'dist/digiwp-ai-bridge/digiwp-ai-bridge.php',
-  'dist/digi-ai-bridge/digi-ai-bridge.php',
+  'dist/wpagentra-connector/wpagentra-connector.php',
 ].map((p) => ({ p, src: readFileSync(join(root, p), 'utf8') }))
 
 const DESIGN_TOOLS = [
@@ -183,12 +183,12 @@ test('the server classifies the design tools by consequence', () => {
   }
 })
 
-test('all three sources are the 3.9.6 release', () => {
+test('all full developer builds match the canonical release version', () => {
+  const getVersion = (src) => /define\(\s*'CB_VERSION',\s*'([0-9.]+)'\s*\);/.exec(src)?.[1]
+  const expected = getVersion(sources[0].src)
+  assert.ok(expected)
   for (const { p, src } of sources) {
-    assert.ok(
-      /define\(\s*'CB_VERSION',\s*'3\.9\.6'\s*\);/.test(src),
-      `${p} must pin CB_VERSION to 3.9.6`,
-    )
+    assert.equal(getVersion(src), expected, p + ': release version differs from canonical source')
   }
 })
 

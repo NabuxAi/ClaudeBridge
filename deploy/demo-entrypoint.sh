@@ -20,12 +20,12 @@ install_plugin() {
     sleep 1
   done
 
-  # An earlier deployment left a DIRECTORY named wp-claude-bridge.php here,
+  # An earlier deployment left a DIRECTORY named wp-agentra.php here,
   # created by Docker when it could not find the bind-mount source. Remove it,
   # or the copy below fails and the demo keeps running with no plugin.
   rm -rf "${PLUGIN_DIR}"
   mkdir -p "${PLUGIN_DIR}"
-  cp "${STAGE}/wp-claude-bridge.php" "${PLUGIN_DIR}/wp-claude-bridge.php"
+  cp "${STAGE}/wp-agentra.php" "${PLUGIN_DIR}/wp-claude-bridge.php"
   cp -r "${STAGE}/skills" "${PLUGIN_DIR}/skills"
   chown -R www-data:www-data "${PLUGIN_DIR}"
 

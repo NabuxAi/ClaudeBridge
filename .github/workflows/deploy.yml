@@ -78,7 +78,7 @@ jobs:
           published="$(curl --fail --silent --max-time 20 \
             https://api.digiwp.com/v1/plugin/manifest | \
             python3 -c 'import json,sys; print(json.load(sys.stdin).get("version",""))' || true)"
-          expected="$(grep -oE "define\( *'CB_VERSION', *'[^']+'" wp-claude-bridge.php \
+          expected="$(grep -oE "define\( *'CB_VERSION', *'[^']+'" wp-agentra.php \
             | grep -oE "'[^']+'$" | tr -d "'")"
 
           echo "published: ${published:-unreadable}"

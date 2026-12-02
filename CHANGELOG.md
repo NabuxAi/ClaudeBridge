@@ -296,16 +296,16 @@
 - در نسخهٔ `0.2.0` نیز lint، ساخت خروجی production و هر ۲۸ تست مرورگر موفق شدند؛ نمایش نسخه و کارکرد صفحه‌کلید منوی به‌روز‌شده هم بررسی شد.
 - بازطراحی و اتصال ساب‌فولدر پیش از نسخه‌گذاری با CI کامل بررسی شده‌اند: تست‌های سرور با PostgreSQL، ساخت بسته‌های افزونه و بررسی PHP، lint/build پنل و ۲۸ تست مرورگر.
 - تست‌های مرورگر، خروجی production را در تم روشن/تیره، فارسی/انگلیسی و اندازه‌های موبایل و دسکتاپ بررسی می‌کنند.
-- [CI بازطراحی پنل](https://github.com/NabuxAi/ClaudeBridge/actions/runs/41419321917) · [CI اتصال ساب‌فولدر](https://github.com/NabuxAi/ClaudeBridge/actions/runs/41318765075)
+- [CI بازطراحی پنل](https://github.com/NabuxAi/wp-agentra/actions/runs/41419321917) · [CI اتصال ساب‌فولدر](https://github.com/NabuxAi/wp-agentra/actions/runs/41318765075)
 
 ### وضعیت انتشار روی سرور
 
 آخرین تلاش بررسی‌شده در 2026-11-02 برای کامیت بازطراحی `9129976` با خطای احراز هویت `401` از Coolify متوقف شد.
 اعتبار سکرت `COOLIFY_API_TOKEN` در GitHub باید بررسی و به‌روز شود؛ سپس اجرای Deploy دوباره انجام شود.
-[گزارش همان دیپلوی](https://github.com/NabuxAi/ClaudeBridge/actions/runs/41419467058)
+[گزارش همان دیپلوی](https://github.com/NabuxAi/wp-agentra/actions/runs/41419467058)
 
 ## 0.1.0 — پایهٔ پیش از نسخه‌گذاری انتشارها
 
 نسخهٔ ثبت‌شدهٔ قبلی پنل و سرور. تاریخچهٔ جزئیات قدیمی در `PROJECT_PROGRESS.md` و تاریخچهٔ Git نگهداری می‌شود.
 
-[0.2.0]: https://github.com/NabuxAi/ClaudeBridge/releases/tag/platform-v0.2.0
+[0.2.0]: https://github.com/NabuxAi/wp-agentra/releases/tag/platform-v0.2.0

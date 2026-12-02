@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================
 # Build the "DigiWp Ai Bridge" distributable plugin from the
-# canonical wp-claude-bridge.php. It is the SAME plugin, only
+# canonical wp-agentra.php. It is the SAME plugin, only
 # re-branded and pre-pointed at api.digiwp.com so a site owner
 # just installs it, turns on Connector Mode, and pastes the
 # shared secret from the panel. The internal REST namespace
@@ -20,7 +20,7 @@
 # ============================================================
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SRC="$ROOT/wp-claude-bridge.php"
+SRC="$ROOT/wp-agentra.php"
 SERVER_URL="https://api.digiwp.com/v1"
 SLUG="digiwp-ai-bridge"
 OUT="$ROOT/dist/$SLUG"
@@ -32,9 +32,10 @@ mkdir -p "$OUT" "$ROOT/hub/public"
 # 1) Copy + rebrand the main plugin file. (\x27 = single quote; keeps the perl program
 #    single-quoted so the shell never mangles it. Server URL comes via the environment.)
 SERVER_URL="$SERVER_URL" perl -pe '
-  s/Plugin Name: WP Claude Bridge/Plugin Name: DigiWp Ai Bridge/;
+  s/Plugin Name: WP Agentra/Plugin Name: DigiWp Ai Bridge/;
+  s/WP Agentra/DigiWp Ai Bridge/g;
   s/^ \* Author: .*/ * Author: DigiWP/;
-  s/\x27Claude Bridge\x27/\x27DigiWp Ai Bridge\x27/g;
+  s/\x27WP Agentra\x27/\x27DigiWp Ai Bridge\x27/g;
   s/\x27enabled\x27 => false, \x27server_url\x27 => \x27\x27/\x27enabled\x27 => false, \x27server_url\x27 => \x27$ENV{SERVER_URL}\x27/;
 ' "$SRC" > "$OUT/$SLUG.php"
 

@@ -6,12 +6,12 @@ watches and manages many WordPress sites. It's the "**واسط**" (the interface
 React implementation of the **`DigiWP - Panels & Pages`** design.
 
 ```
-شما ──► DigiWP Hub (this app, "سایت من") ──► سرور شما (your API) ──► WP Claude Bridge connector ──► the managed WordPress site
+شما ──► DigiWP Hub (this app, "سایت من") ──► سرور شما (your API) ──► WP Agentra connector ──► the managed WordPress site
 ```
 
 The hub **never touches a managed WordPress site directly**. Every action goes
 through *your* server, which relays HMAC-signed commands to the [WP Claude
-Bridge](../wp-claude-bridge.php) connector running on each site (see the plugin's
+Bridge](../wp-agentra.php) connector running on each site (see the plugin's
 **Hub Connector Mode**). No managed-site URLs or tokens ever live in the browser.
 
 ## Stack
@@ -68,6 +68,6 @@ gateway, change DNS, delete DB data) **always** require approval, at any level.
 
 `src/lib/api.js` is the single boundary. Each method maps to an endpoint on
 *your* server; per-site methods carry the `siteId` so your server knows which
-connector to relay to. To connect a site, pair the plugin (Tools → Claude Bridge
+connector to relay to. To connect a site, pair the plugin (Tools → WP Agentra
 → **Hub Connector Mode**) with your server's URL + a shared secret; your server
 then signs every command it relays. The hub only ever calls your server.

@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌉 WP Claude Bridge
+# 🌉 WP Agentra
 
 ### 把任意 WordPress 站点变成一个完整的自托管 **MCP server** —— 让 Claude 来运营它。
 
@@ -34,7 +34,7 @@
 
 ## ⚡ 这是什么？
 
-`WP Claude Bridge` 是一个**单文件 PHP**，你只需把它放进任意 WordPress 站点即可。它对外提供一个完整的 [Model Context Protocol](https://modelcontextprotocol.io) server，让 **Claude（或任意 MCP 客户端）能够操控你的整个站点** —— 读写文件、构建插件、管理内容、驱动 WooCommerce、查询数据库、清空缓存。
+`WP Agentra` 是一个**单文件 PHP**，你只需把它放进任意 WordPress 站点即可。它对外提供一个完整的 [Model Context Protocol](https://modelcontextprotocol.io) server，让 **Claude（或任意 MCP 客户端）能够操控你的整个站点** —— 读写文件、构建插件、管理内容、驱动 WooCommerce、查询数据库、清空缓存。
 
 没有 SaaS。没有月费。没有外部代理。**你的服务器，你的数据，你说了算。** 一个免费、开放的 WPVibe 和 EasyMCP 替代方案。
 
@@ -63,9 +63,9 @@
 
 ## 🚀 安装
 
-1. **下载** `wp-claude-bridge.php`（或将其打包为 `wp-claude-bridge.zip`）。
+1. **下载** `wp-agentra.php`（或将其打包为 `wp-claude-bridge.zip`）。
 2. WordPress 后台 → **插件 → 安装插件 → 上传插件** → 安装并激活。
-3. 进入 **工具 → Claude Bridge**，复制那个**已生成好、带令牌的 URL**：
+3. 进入 **工具 → WP Agentra**，复制那个**已生成好、带令牌的 URL**：
    ```
    https://your-site.com/wp-json/claude-bridge/v1/mcp?token=XXXXXXXX
    ```
@@ -128,7 +128,7 @@
 
 ```bash
 git clone https://github.com/<you>/wp-claude-bridge.git
-# Drop wp-claude-bridge.php into wp-content/plugins/wp-claude-bridge/ on a local WP, activate, hack away.
+# Drop wp-agentra.php into wp-content/plugins/wp-claude-bridge/ on a local WP, activate, hack away.
 ```
 
 **适合上手的贡献：**

@@ -1,4 +1,4 @@
-# WP Claude Bridge — product spec
+# WP Agentra — product spec
 
 Reconstructed from the repository on 2026-08-02: the plugin, the relay server, the hub, and
 the test suite.
@@ -10,10 +10,10 @@ because the direction of each arrow is the whole design:
 
 ```
 you → Hub (React)  ──►  server (Node)  ──►  connector  ──►  managed WordPress site
-      hub/                server/          wp-claude-bridge.php
+      hub/                server/          wp-agentra.php
 ```
 
-1. **`wp-claude-bridge.php`** — a single PHP file dropped into any WordPress site. It turns
+1. **`wp-agentra.php`** — a single PHP file dropped into any WordPress site. It turns
    that site into a complete **MCP server**, exposing more than 130 tools: files, plugins,
    themes, posts, WooCommerce, options, the database, caches, backups, screenshots. Claude
    — or any MCP client — connects to it directly and operates the site. No SaaS, no proxy.

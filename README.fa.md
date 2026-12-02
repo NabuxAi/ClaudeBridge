@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌉 WP Claude Bridge
+# 🌉 WP Agentra
 
 ### هر سایت وردپرسی را به یک **MCP server** کامل و خودمیزبان تبدیل کن — و بگذار Claude آن را اداره کند.
 
@@ -36,7 +36,7 @@
 
 ## ⚡ این چیست؟
 
-`WP Claude Bridge` یک **فایل PHP تکی** است که آن را داخل هر سایت وردپرسی می‌اندازی. این فایل یک سرور کامل [Model Context Protocol](https://modelcontextprotocol.io) را در دسترس می‌گذارد تا **Claude (یا هر کلاینت MCP) بتواند کل سایت تو را اداره کند** — خواندن و نوشتن فایل‌ها، ساختن پلاگین‌ها، مدیریت محتوا، راه‌اندازی WooCommerce، کوئری زدن به دیتابیس و پاک کردن کش.
+`WP Agentra` یک **فایل PHP تکی** است که آن را داخل هر سایت وردپرسی می‌اندازی. این فایل یک سرور کامل [Model Context Protocol](https://modelcontextprotocol.io) را در دسترس می‌گذارد تا **Claude (یا هر کلاینت MCP) بتواند کل سایت تو را اداره کند** — خواندن و نوشتن فایل‌ها، ساختن پلاگین‌ها، مدیریت محتوا، راه‌اندازی WooCommerce، کوئری زدن به دیتابیس و پاک کردن کش.
 
 بدون SaaS. بدون هزینهٔ ماهانه. بدون پراکسی خارجی. **سرور تو، دادهٔ تو، قوانین تو.** یک جایگزین رایگان و متن‌باز برای WPVibe و EasyMCP.
 
@@ -88,9 +88,9 @@
 
 ## 🚀 نصب
 
-1. **دانلود** `wp-claude-bridge.php` (یا آن را به‌صورت `wp-claude-bridge.zip` زیپ کن).
+1. **دانلود** `wp-agentra.php` (یا آن را به‌صورت `wp-claude-bridge.zip` زیپ کن).
 2. در پیشخوان وردپرس → **Plugins → Add New → Upload Plugin** → نصب و فعال‌سازی.
-3. به **Tools → Claude Bridge** برو و **URL آمادهٔ توکن‌دار** را کپی کن:
+3. به **Tools → WP Agentra** برو و **URL آمادهٔ توکن‌دار** را کپی کن:
    ```
    https://your-site.com/wp-json/claude-bridge/v1/mcp?token=XXXXXXXX
    ```
@@ -155,7 +155,7 @@ PR، issue و ایده‌ها بسیار **خوش‌آمدند** — این پر
 
 ```bash
 git clone https://github.com/<you>/wp-claude-bridge.git
-# Drop wp-claude-bridge.php into wp-content/plugins/wp-claude-bridge/ on a local WP, activate, hack away.
+# Drop wp-agentra.php into wp-content/plugins/wp-claude-bridge/ on a local WP, activate, hack away.
 ```
 
 **بهترین مشارکت‌های اولیه:**
