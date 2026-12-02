@@ -1,12 +1,12 @@
 {
   "hero": {
-    "badge": "Smart WordPress care",
-    "title": "Your WordPress site, <hl>always up to date</hl> and checked by a daily scan",
-    "sub": "No need to hire a full-time site admin. Routine maintenance is automated, and you're asked for permission only when a decision is sensitive.",
+    "badge": "AI WordPress & WooCommerce Manager",
+    "title": "Your <hl>AI WordPress & WooCommerce manager</hl>",
+    "sub": "WPAgentra helps maintain your website with smart diagnostics, security scans, backups, updates, and owner-approved fixes.",
     "ctaRegister": "Create account",
-    "ctaPricing": "See pricing",
+    "ctaPricing": "See the $49 pilot",
     "pointInstall": "Set up in 2 minutes",
-    "pointNoCard": "30-day founding offer available",
+    "pointNoCard": "Founding pilot: $49 for 30 days",
     "previewTag": "Panel preview",
     "previewTitle": "Your site's status",
     "previewSub": "Shown here once your site is connected",
@@ -80,15 +80,27 @@
     "cta": "Request access",
     "basic": {
       "name": "Basic",
-      "feats": ["1 site", "Automatic updates", "Daily backups and scans"]
+      "feats": [
+        "1 site",
+        "Automatic updates",
+        "Daily backups and scans"
+      ]
     },
     "pro": {
       "name": "Pro",
-      "feats": ["5 sites", "Core integrity checks", "Conflict finder and rescue operations"]
+      "feats": [
+        "5 sites",
+        "Core integrity checks",
+        "Conflict finder and rescue operations"
+      ]
     },
     "agency": {
       "name": "Agency",
-      "feats": ["Unlimited sites", "Everything in Pro", "Manage client sites from one panel"]
+      "feats": [
+        "Unlimited sites",
+        "Everything in Pro",
+        "Manage client sites from one panel"
+      ]
     }
   },
   "cta": {
