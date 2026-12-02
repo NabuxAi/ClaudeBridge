@@ -58,7 +58,9 @@ jobs:
         run: |
           bash scripts/build-digiwp-ai-bridge.sh
           WPAGENTRA_PUBLIC_URL=https://wpagentra.nabuxai.com bash scripts/build-wpagentra-connector.sh
+          bash scripts/build-standalone-bridge.sh
           bash scripts/build-wporg-bridge.sh
+          php scripts/test-agentra-regressions.php
 
       - name: Test
         working-directory: server
@@ -70,7 +72,7 @@ jobs:
       # syntax error there passes the suite and breaks every paired site.
       - name: Lint the plugin and its builds
         run: |
-          for f in wp-agentra.php dist/*/*.php; do
+          for f in wp-agentra.php wp-claude-bridge.php dist/*/*.php; do
             [ -e "$f" ] || continue
             php -l "$f"
           done

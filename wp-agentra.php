@@ -13,6 +13,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( defined( 'CB_VERSION' ) ) {
+	return;
+}
+if ( ! defined( 'CB_PLUGIN_FILE' ) ) {
+	define( 'CB_PLUGIN_FILE', __FILE__ );
+}
 define( 'CB_VERSION', '3.9.8' );
 define( 'CB_TOKEN_OPTION', 'cb_mcp_token' ); // Legacy plaintext option.
 define( 'CB_TOKEN_HASH_OPTION', 'cb_mcp_token_sha256' );
@@ -33,7 +39,7 @@ define( 'CB_LASTSEEN_OPTION', 'cb_last_seen' );         // Unix time of the last
  */
 add_action( 'init', 'cb_load_textdomain' );
 function cb_load_textdomain() {
-	load_plugin_textdomain( 'wp-claude-bridge', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+	load_plugin_textdomain( 'wp-claude-bridge', false, dirname( plugin_basename( CB_PLUGIN_FILE ) ) . '/languages' );
 }
 
 /* ============================================================================
@@ -2639,7 +2645,7 @@ function cb_op_conflict_hunt( $args ) {
 
 	$expect         = isset( $args['expect'] ) ? (string) $args['expect'] : '';
 	$forbid         = isset( $args['forbid'] ) ? (string) $args['forbid'] : '';
-	$self           = plugin_basename( __FILE__ );
+	$self           = plugin_basename( CB_PLUGIN_FILE );
 	$original       = (array) get_option( 'active_plugins', array() );
 	$original_theme = get_stylesheet();
 
@@ -4428,7 +4434,7 @@ function cb_op_conflict_scan( $args ) {
 	$only   = ( isset( $args['only'] ) && is_array( $args['only'] ) ) ? array_map( 'strval', $args['only'] ) : array();
 	$skip   = ( isset( $args['skip'] ) && is_array( $args['skip'] ) ) ? array_map( 'strval', $args['skip'] ) : array();
 
-	$self     = plugin_basename( __FILE__ ); // never deactivate the bridge itself
+	$self     = plugin_basename( CB_PLUGIN_FILE ); // never deactivate the bridge itself
 	$original = (array) get_option( 'active_plugins', array() );
 
 	$base = cb_conflict_health( $url, $expect, $forbid );
@@ -5548,10 +5554,10 @@ add_action( 'wp_ajax_nopriv_cb_mcp', 'cb_mcp_run_raw' );
 add_action( 'init', 'cb_mcp_altroute', 1 );
 /** Reserve the short path only in the self-hosted DigiWP distribution. */
 function cb_agentra_server_name() {
-	return in_array( basename( __FILE__ ), array( 'wp-agentra.php', 'wpagentra-connector.php' ), true ) ? 'wp-agentra' : 'wp-claude-bridge';
+	return in_array( basename( CB_PLUGIN_FILE ), array( 'wp-agentra.php', 'wp-claude-bridge.php', 'wpagentra-connector.php' ), true ) ? 'wp-agentra' : 'wp-claude-bridge';
 }
 function cb_mcp_short_url() {
-	return in_array( basename( __FILE__ ), array( 'digiwp-ai-bridge.php', 'wp-agentra.php', 'wpagentra-connector.php' ), true ) ? home_url( '/mcp' ) : '';
+	return in_array( basename( CB_PLUGIN_FILE ), array( 'digiwp-ai-bridge.php', 'wp-agentra.php', 'wp-claude-bridge.php', 'wpagentra-connector.php' ), true ) ? home_url( '/mcp' ) : '';
 }
 function cb_mcp_is_short_route() {
 	$url = cb_mcp_short_url();
@@ -5998,11 +6004,74 @@ function cb_rpc_error( $id, $code, $message ) {
  * Returns JSON by default (unchanged contract). Opts into SSE only when the
  * caller explicitly asks (?transport=sse or an SSE-only Accept header).
  */
+function cb_oauth_resources() {
+	$resources = array();
+	foreach ( array( 'claude-bridge/v1', 'wp-agentra/v1' ) as $namespace ) {
+		foreach ( array( 'mcp', 'sse', 'rpc' ) as $route ) {
+			$resources[ $namespace . '/' . $route ] = rest_url( $namespace . '/' . $route );
+		}
+	}
+	$resources['admin-ajax'] = admin_url( 'admin-ajax.php?action=cb_mcp' );
+	$resources['query-var'] = home_url( '/?cb_mcp=1' );
+	if ( cb_mcp_short_url() ) {
+		$resources['short'] = cb_mcp_short_url();
+		$resources['short-slash'] = trailingslashit( cb_mcp_short_url() );
+	}
+	return $resources;
+}
+
+function cb_oauth_metadata_url( $key ) {
+	$resource = cb_oauth_resources()[ $key ];
+	$suffix = wp_parse_url( $resource, PHP_URL_QUERY )
+		? '/transport/' . str_replace( '/', '-', $key )
+		: wp_parse_url( $resource, PHP_URL_PATH );
+	return home_url( '/.well-known/oauth-protected-resource' . $suffix );
+}
+
+function cb_oauth_resource_key( $request = null ) {
+	if ( $request instanceof WP_REST_Request ) {
+		$key = ltrim( $request->get_route(), '/' );
+		return isset( cb_oauth_resources()[ $key ] ) ? $key : 'claude-bridge/v1/mcp';
+	}
+	if ( cb_mcp_is_short_route() ) {
+		$path = wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH );
+		return substr( $path, -1 ) === '/' ? 'short-slash' : 'short';
+	}
+	return isset( $_GET['cb_mcp'] ) ? 'query-var' : 'admin-ajax';
+}
+
+function cb_oauth_challenge( $request = null ) {
+	return 'Bearer resource_metadata="' . esc_url_raw( cb_oauth_metadata_url( cb_oauth_resource_key( $request ) ) ) . '"';
+}
+
+function cb_oauth_resource_document( $path ) {
+	$key = null;
+	if ( $path === wp_parse_url( home_url( '/.well-known/oauth-protected-resource' ), PHP_URL_PATH ) ) {
+		$key = 'claude-bridge/v1/mcp';
+	} else {
+		foreach ( cb_oauth_resources() as $candidate => $resource ) {
+			if ( $path === wp_parse_url( cb_oauth_metadata_url( $candidate ), PHP_URL_PATH ) ) {
+				$key = $candidate;
+				break;
+			}
+		}
+	}
+	if ( null === $key ) {
+		return null;
+	}
+	return array(
+		'resource'                 => cb_oauth_resources()[ $key ],
+		'authorization_servers'    => array( cb_issuer() ),
+		'bearer_methods_supported' => array( 'header' ),
+		'scopes_supported'         => array( 'mcp' ),
+	);
+}
+
 function cb_mcp_handler( $request ) {
 	if ( ! cb_mcp_authorized( $request ) ) {
 		$resp = new WP_REST_Response( array( 'jsonrpc' => '2.0', 'id' => null, 'error' => cb_mcp_unauthorized_error() ), cb_mcp_unauthorized_status() );
 		if ( 429 === cb_mcp_auth_status() ) { $resp->header( 'Retry-After', '900' ); }
-		$resp->header( 'WWW-Authenticate', 'Bearer resource_metadata="' . esc_url_raw( home_url( '/.well-known/oauth-protected-resource' ) ) . '"' );
+		$resp->header( 'WWW-Authenticate', cb_oauth_challenge( $request ) );
 		return $resp;
 	}
 	$out = cb_mcp_dispatch( $request->get_json_params() );
@@ -6213,28 +6282,50 @@ function cb_mcp_authorized_any() {
  * update — and auto-update — it straight from the server. Standalone installs
  * with no server URL are unaffected.
  * ---------------------------------------------------------------------- */
+function cb_update_slug() {
+	$basename = plugin_basename( CB_PLUGIN_FILE );
+	foreach ( array( 'digiwp-ai-bridge', 'wpagentra-connector' ) as $slug ) {
+		if ( $basename === $slug . '/' . $slug . '.php' ) {
+			return $slug;
+		}
+	}
+	return '';
+}
+
 function cb_update_server_base() {
-	return cb_service_base();
+	return cb_update_slug() ? cb_service_base() : '';
+}
+
+function cb_update_manifest_valid( $data, $slug ) {
+	return is_array( $data )
+		&& isset( $data['slug'], $data['version'], $data['download_url'] )
+		&& $data['slug'] === $slug
+		&& is_string( $data['version'] ) && preg_match( '/^\d+\.\d+\.\d+$/D', $data['version'] )
+		&& is_string( $data['download_url'] ) && 'https' === wp_parse_url( $data['download_url'], PHP_URL_SCHEME )
+		&& basename( (string) wp_parse_url( $data['download_url'], PHP_URL_PATH ) ) === $slug . '.zip';
 }
 
 function cb_update_manifest() {
-	$base = cb_service_base();
-	if ( '' === $base ) {
+	$base = cb_update_server_base();
+	$slug = cb_update_slug();
+	if ( '' === $base || '' === $slug ) {
 		return null;
 	}
-	$cached = get_transient( 'cb_update_manifest' );
-	if ( is_array( $cached ) ) {
+	$cache_key = 'cb_update_manifest_' . md5( $base . '|' . $slug );
+	$cached = get_transient( $cache_key );
+	if ( cb_update_manifest_valid( $cached, $slug ) ) {
 		return $cached;
 	}
-	$resp = wp_remote_get( $base . '/plugin/manifest', array( 'timeout' => 12 ) );
+	$path = 'wpagentra-connector' === $slug ? '/plugin/manifest/wpagentra-connector' : '/plugin/manifest';
+	$resp = wp_remote_get( $base . $path, array( 'timeout' => 12 ) );
 	if ( is_wp_error( $resp ) || 200 !== (int) wp_remote_retrieve_response_code( $resp ) ) {
 		return null;
 	}
 	$data = json_decode( (string) wp_remote_retrieve_body( $resp ), true );
-	if ( ! is_array( $data ) || empty( $data['version'] ) || empty( $data['download_url'] ) ) {
+	if ( ! cb_update_manifest_valid( $data, $slug ) ) {
 		return null;
 	}
-	set_transient( 'cb_update_manifest', $data, 6 * HOUR_IN_SECONDS );
+	set_transient( $cache_key, $data, 6 * HOUR_IN_SECONDS );
 	return $data;
 }
 
@@ -6247,7 +6338,7 @@ function cb_inject_update( $transient ) {
 	if ( ! $m || version_compare( (string) $m['version'], CB_VERSION, '<=' ) ) {
 		return $transient;
 	}
-	$basename = plugin_basename( __FILE__ );
+	$basename = plugin_basename( CB_PLUGIN_FILE );
 	if ( ! isset( $transient->response ) || ! is_array( $transient->response ) ) {
 		$transient->response = array();
 	}
@@ -6268,7 +6359,7 @@ function cb_update_info( $res, $action, $args ) {
 	if ( 'plugin_information' !== $action ) {
 		return $res;
 	}
-	$basename = plugin_basename( __FILE__ );
+	$basename = plugin_basename( CB_PLUGIN_FILE );
 	if ( ! isset( $args->slug ) || $args->slug !== dirname( $basename ) ) {
 		return $res;
 	}
@@ -6290,7 +6381,7 @@ function cb_update_info( $res, $action, $args ) {
 // Let WordPress auto-update it in the background (wp-cron) when server updates are on.
 add_filter( 'auto_update_plugin', 'cb_auto_update', 10, 2 );
 function cb_auto_update( $update, $item ) {
-	$basename = plugin_basename( __FILE__ );
+	$basename = plugin_basename( CB_PLUGIN_FILE );
 	if ( isset( $item->plugin ) && $item->plugin === $basename && '' !== cb_update_server_base() ) {
 		$c = cb_connector();
 		return ! array_key_exists( 'auto_update', $c ) || false !== $c['auto_update'];
@@ -6365,7 +6456,7 @@ function cb_policy_core( $update ) {
  */
 add_filter( 'auto_update_plugin', 'cb_policy_plugins', 20, 2 );
 function cb_policy_plugins( $update, $item ) {
-	if ( isset( $item->plugin ) && plugin_basename( __FILE__ ) === $item->plugin ) {
+	if ( isset( $item->plugin ) && plugin_basename( CB_PLUGIN_FILE ) === $item->plugin ) {
 		return $update;
 	}
 	$p = cb_update_policy();
@@ -6718,7 +6809,7 @@ function cb_mcp_run_raw() {
 		status_header( cb_mcp_unauthorized_status() );
 		if ( 429 === cb_mcp_auth_status() ) { header( 'Retry-After: 900' ); }
 		header( 'Content-Type: application/json; charset=utf-8' );
-		header( 'WWW-Authenticate: Bearer resource_metadata="' . esc_url_raw( home_url( '/.well-known/oauth-protected-resource' ) ) . '"' );
+		header( 'WWW-Authenticate: ' . cb_oauth_challenge() );
 		echo wp_json_encode( array( 'jsonrpc' => '2.0', 'id' => $id, 'error' => cb_mcp_unauthorized_error() ) );
 		exit;
 	}
@@ -6776,7 +6867,15 @@ function cb_oauth_router() {
 	if ( ! $path ) {
 		return;
 	}
+	$document = cb_oauth_resource_document( $path );
+	if ( null !== $document ) {
+		cb_oauth_json( $document );
+	}
 	$path = '/' . trim( $path, '/' );
+	$home_path = rtrim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
+	if ( '' !== $home_path && 0 === strpos( $path, $home_path . '/' ) ) {
+		$path = substr( $path, strlen( $home_path ) );
+	}
 
 	if ( $path === '/.well-known/oauth-authorization-server' ) {
 		cb_oauth_json( array(
@@ -6789,14 +6888,6 @@ function cb_oauth_router() {
 			'code_challenge_methods_supported'      => array( 'S256' ),
 			'token_endpoint_auth_methods_supported' => array( 'none', 'client_secret_post' ),
 			'scopes_supported'                      => array( 'mcp' ),
-		) );
-	}
-	if ( $path === '/.well-known/oauth-protected-resource' ) {
-		cb_oauth_json( array(
-			'resource'                 => rest_url( 'claude-bridge/v1/mcp' ),
-			'authorization_servers'    => array( cb_issuer() ),
-			'bearer_methods_supported' => array( 'header' ),
-			'scopes_supported'         => array( 'mcp' ),
 		) );
 	}
 

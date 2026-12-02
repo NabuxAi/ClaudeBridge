@@ -20,7 +20,7 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY server/package.json ./
 COPY server/src ./src
-COPY server/plugin-manifest.json server/security-signatures.json ./
+COPY server/plugin-manifest.json server/wpagentra-plugin-manifest.json server/security-signatures.json ./
 COPY skills ./skills
 ENV PORT=8787
 EXPOSE 8787

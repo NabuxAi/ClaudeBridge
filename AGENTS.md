@@ -1609,10 +1609,16 @@ On Linux/CI or an environment with bash, PHP, zip, Node, and PostgreSQL:
 
 ```bash
 bash scripts/build-digiwp-ai-bridge.sh
+WPAGENTRA_PUBLIC_URL=https://wpagentra.nabuxai.com bash scripts/build-wpagentra-connector.sh
+bash scripts/build-standalone-bridge.sh
 bash scripts/build-wporg-bridge.sh
 php -l wp-agentra.php
+php -l wp-claude-bridge.php
 php -l dist/digiwp-ai-bridge/digiwp-ai-bridge.php
-php -l dist/digi-ai-bridge/digi-ai-bridge.php
+php -l dist/wpagentra-connector/wpagentra-connector.php
+php -l dist/wp-claude-bridge/wp-claude-bridge.php
+php -l dist/agentra/agentra.php
+php scripts/test-agentra-regressions.php
 
 cd server
 npm ci

@@ -263,7 +263,8 @@ if (!dsn) {
     assert.equal(set.body.authority, 'yolo')
     reached.length = 0
     const result = callText(await siteTool(token, siteId, 'create_posts', { title: 'Test article', status: 'publish' }))
-    assert.equal(result.ran, 'create_posts')
+    assert.equal(result.status, 201)
+    assert.deepEqual(result.data, { id: 42, status: 'publish', title: { raw: 'Test article' } })
     assert.deepEqual(reached, ['create_posts'])
     const direct = await send(`/sites/${siteId}/actions`, { method: 'POST', headers: auth,
       body: JSON.stringify({ tool: 'create_plugin', args: { name: 'test' } }) })

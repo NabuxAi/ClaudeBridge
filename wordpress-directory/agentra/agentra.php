@@ -100,6 +100,17 @@ function agentra_directory_plain_body( $body ) {
 	return str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), esc_html( sanitize_textarea_field( $body ) ) );
 }
 
+function agentra_directory_utf8_cut( $text, $limit ) {
+	if ( function_exists( 'mb_strcut' ) ) {
+		return mb_strcut( $text, 0, $limit, 'UTF-8' );
+	}
+	$text = substr( $text, 0, $limit );
+	for ( $i = 0; $i < 4 && ! preg_match( '//u', $text ); ++$i ) {
+		$text = substr( $text, 0, -1 );
+	}
+	return wp_check_invalid_utf8( $text );
+}
+
 function agentra_directory_call( $name, $args ) {
 	if ( ! agentra_directory_validate( $name, $args ) ) {
 		return new WP_Error( 'agentra_invalid_arguments', __( 'Unknown tool or invalid arguments.', 'agentra' ) );
@@ -113,14 +124,22 @@ function agentra_directory_call( $name, $args ) {
 			return new WP_Error( 'agentra_forbidden', __( 'You cannot edit this post type.', 'agentra' ) );
 		}
 		if ( 'list_posts' === $name ) {
-			$query = new WP_Query( array(
+			$query_args = array(
 				'post_type' => $args['post_type'],
 				'post_status' => array( 'publish', 'draft', 'pending', 'private' ),
 				'posts_per_page' => 20,
 				'paged' => isset( $args['page'] ) ? $args['page'] : 1,
 				'no_found_rows' => true,
 				'ignore_sticky_posts' => true,
-			) );
+			);
+			if ( ! current_user_can( $type->cap->edit_others_posts ) ) {
+				$query_args['author'] = get_current_user_id();
+			}
+			if ( ! current_user_can( $type->cap->edit_published_posts ) ) {
+				$query_args['post_status'] = array( 'draft', 'pending', 'private' );
+			}
+			$query_args['perm'] = 'editable';
+			$query = new WP_Query( $query_args );
 			$posts = array();
 			foreach ( $query->posts as $post ) {
 				if ( current_user_can( 'edit_post', $post->ID ) ) {
@@ -146,7 +165,7 @@ function agentra_directory_call( $name, $args ) {
 		return new WP_Error( 'agentra_not_editable', __( 'The requested post is not editable by this user.', 'agentra' ) );
 	}
 	if ( 'get_post' === $name ) {
-		return agentra_directory_post( $post ) + array( 'content' => substr( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ), 0, 30000 ) );
+		return agentra_directory_post( $post ) + array( 'content' => agentra_directory_utf8_cut( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ), 30000 ) );
 	}
 	if ( 'draft' !== $post->post_status ) {
 		return new WP_Error( 'agentra_not_draft', __( 'Only drafts can be changed through Agentra.', 'agentra' ) );

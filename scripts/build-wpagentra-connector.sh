@@ -30,7 +30,7 @@ with zipfile.ZipFile(zip_path,'w',zipfile.ZIP_DEFLATED) as z:
   if p.is_file():z.write(p,p.relative_to(out.parent))
 m=re.search(r"CB_VERSION', '([0-9.]+)'",s)
 assert m,'Plugin version missing'
-(root/os.environ.get('WPAGENTRA_MANIFEST_PATH','dist/wpagentra-plugin-manifest.json')).write_text(json.dumps({'name':'WPAgentra Connector','slug':slug,'version':m.group(1),'download_url':panel+'/'+slug+'.zip','homepage':panel,'tested':'6.7'},indent=2)+'\n')
+(root/'server/wpagentra-plugin-manifest.json').write_text(json.dumps({'name':'WPAgentra Connector','slug':slug,'version':m.group(1),'download_url':panel+'/'+slug+'.zip','homepage':panel,'tested':'6.7'},indent=2)+'\n')
 print('Prepared',zip_path,'for',panel,'version',m.group(1))
 PY
 php -l "$ROOT/dist/wpagentra-connector/wpagentra-connector.php"

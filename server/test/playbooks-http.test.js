@@ -23,8 +23,9 @@ test('playbook catalog exposes all repository playbooks without physical paths',
     assert.match(response.headers.get('cache-control'), /public/)
 
     const body = await response.json()
-    assert.equal(body.count, 18)
-    assert.equal(body.skills.length, 18)
+    assert.equal(body.count, 19)
+    assert.equal(body.skills.length, 19)
+    assert.ok(body.skills.some(skill => skill.name === "wordpress-design-studio"))
     const security = body.skills.find((skill) => skill.name === 'wp-security-review')
     assert.ok(security)
     assert.ok(security.files.includes('SKILL.md'))
