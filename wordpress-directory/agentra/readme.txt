@@ -2,7 +2,7 @@
 Contributors: nabuxai
 Tags: mcp, artificial intelligence, drafts, content management, editorial workflow
 Requires at least: 6.5
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPL-2.0-or-later
