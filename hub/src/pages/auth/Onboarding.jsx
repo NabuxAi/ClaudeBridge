@@ -44,7 +44,7 @@ const Shell = ({ activeStep, children }) => (
   <div className="ob-shell" style={{ minHeight: '100vh', background: 'var(--gd-bg-app)', fontFamily: 'var(--gd-font-sans)', color: 'var(--gd-text)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 30 }}>
       <span style={{ width: 34, height: 34, borderRadius: 9, background: 'var(--gd-primary)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="shield-check" size={19} /></span>
-      <span style={{ fontWeight: 800, fontSize: 16 }}>Digi<b style={{ color: 'var(--gd-primary)' }}>WP</b></span>
+      <span style={{ fontWeight: 800, fontSize: 16 }}>WP<b style={{ color: 'var(--gd-primary)' }}>Agentra</b></span>
     </div>
     {/* Fluid step rail: steps shrink to a share of the row, connectors flex
         between 8 and 60px. Desktop keeps the exact 130 + 60 rhythm; below

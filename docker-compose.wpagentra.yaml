@@ -30,6 +30,7 @@ services:
       PEER_RELAY_URL: ''
       PEER_RELAY_SECRET: ''
       AQAYEPARDAKHT_PIN: ''
+      OPERATOR_LOCALE: en
     depends_on:
       db: {condition: service_healthy}
     expose: ['8787']
@@ -41,6 +42,24 @@ services:
         VITE_USE_MOCK: '0'
         VITE_PAYPAL_PAYMENT_LINK: ${PAYPAL_PAYMENT_LINK:-https://www.paypal.com/ncp/payment/PLB-TAMSPHJAMZ2J}
     depends_on: [server]
-    ports: ['127.0.0.1:${WPAGENTRA_LOCAL_PORT:-18081}:80']
+    networks:
+      - default
+      - coolify
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=coolify
+      - traefik.http.services.wpagentra.loadbalancer.server.port=80
+      - traefik.http.routers.wpagentra.rule=Host(`wpagentra.nabuxai.com`)
+      - traefik.http.routers.wpagentra.entrypoints=https
+      - traefik.http.routers.wpagentra.tls=true
+      - traefik.http.routers.wpagentra.tls.certresolver=letsencrypt
+      - traefik.http.routers.wpagentra.service=wpagentra
+      - traefik.http.routers.wpagentra-http.rule=Host(`wpagentra.nabuxai.com`)
+      - traefik.http.routers.wpagentra-http.entrypoints=http
+      - traefik.http.routers.wpagentra-http.middlewares=wpagentra-to-https
+      - traefik.http.middlewares.wpagentra-to-https.redirectscheme.scheme=https
+networks:
+  coolify:
+    external: true
 volumes:
   wpagentra-db:

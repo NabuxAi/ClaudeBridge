@@ -1,8 +1,8 @@
 {
-  "name": "DigiWp Ai Bridge",
-  "slug": "digiwp-ai-bridge",
+  "name": "WPAgentra Connector",
+  "slug": "wpagentra-connector",
   "version": "3.9.6",
-  "download_url": "https://ai.digiwp.com/digiwp-ai-bridge.zip",
-  "homepage": "https://ai.digiwp.com",
+  "download_url": "https://wpagentra.nabuxai.com/wpagentra-connector.zip",
+  "homepage": "https://wpagentra.nabuxai.com",
   "tested": "6.7"
 }
