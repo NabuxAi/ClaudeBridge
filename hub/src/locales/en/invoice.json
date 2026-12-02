@@ -13,7 +13,7 @@
     "agency": "Agency"
   },
   "amount": "Amount",
-  "toman": "toman",
+  "USD": "USD",
   "created": "Issued",
   "paidAt": "Paid",
   "period": "Period",

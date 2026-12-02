@@ -1,5 +1,5 @@
 {
-  "badge": "Prices in toman",
+  "badge": "Founding pilot pricing",
   "title": "A plan that grows with your business",
   "lead": "From one store to dozens of client sites — there's always a plan that fits. Change or cancel anytime.",
   "trial": {
@@ -10,9 +10,9 @@
   "monthly": "Monthly billing",
   "yearly": "Yearly billing",
   "yearlyBonus": "{n} months free",
-  "perYear": "Toman / year",
-  "perMonth": "Toman / month",
-  "monthlyEquiv": "Equivalent to {amount} Toman per month",
+  "perYear": "USD / year",
+  "perMonth": "USD / 30-day pilot",
+  "monthlyEquiv": "Equivalent to USD {amount} per month",
   "popular": "Most popular",
   "pilotCta": "Request pilot access",
   "choosePlan": "Choose plan",
@@ -70,6 +70,6 @@
     "ticket": "Ticket",
     "priority": "Priority"
   },
-  "badgePay": "Online payment with Aqayepardakht",
+  "badgePay": "Secure payment with PayPal",
   "buy": "Buy"
 }

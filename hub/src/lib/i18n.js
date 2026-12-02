@@ -16,20 +16,12 @@
 
 export const LANGS = [
   { code: 'en', name: 'English', dir: 'ltr', intl: 'en-US' },
-  { code: 'fa', name: 'فارسی', dir: 'rtl', intl: 'fa-IR' },
-  { code: 'ar', name: 'العربية', dir: 'rtl', intl: 'ar' },
-  { code: 'de', name: 'Deutsch', dir: 'ltr', intl: 'de-DE' },
-  { code: 'es', name: 'Español', dir: 'ltr', intl: 'es-ES' },
-  { code: 'fr', name: 'Français', dir: 'ltr', intl: 'fr-FR' },
-  { code: 'tr', name: 'Türkçe', dir: 'ltr', intl: 'tr-TR' },
-  { code: 'ru', name: 'Русский', dir: 'ltr', intl: 'ru-RU' },
-  { code: 'zh', name: '中文', dir: 'ltr', intl: 'zh-CN' },
 ]
 export const DEFAULT_LANG = 'en'
-const STORAGE_KEY = 'digiwp.lang'
+const STORAGE_KEY = 'wpagentra.lang'
 
 const EN = import.meta.glob('../locales/en/*.json', { eager: true, import: 'default' })
-const LAZY = import.meta.glob(['../locales/*/*.json', '!../locales/en/*.json'], { import: 'default' })
+const LAZY = {}
 
 const nsOf = (path) => path.split('/').pop().replace(/\.json$/, '')
 const bundle = (entries) => Object.fromEntries(entries.map(([p, v]) => [nsOf(p), v]))

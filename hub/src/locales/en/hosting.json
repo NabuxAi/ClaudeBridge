@@ -21,7 +21,7 @@
     "label": "Which server should our requests go out from?",
     "hint": "The default follows the country. If checks are not reaching the site, change it manually.",
     "auto": "Automatic (based on country)",
-    "ir": "Server inside Iran",
+    "ir": "Regional server",
     "intl": "International server"
   },
   "callback": {

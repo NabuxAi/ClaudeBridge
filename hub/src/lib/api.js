@@ -18,11 +18,11 @@ import * as mock from '../data/mock.js'
 import { getLang, t, num } from './i18n.js'
 import { beginPending } from './page-progress.js'
 
-const BASE = (import.meta.env.VITE_API_BASE_URL || 'https://api.digiwp.com/v1').replace(/\/$/, '')
+const BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === '1'
 
 /** Auth token for YOUR server (never a managed-site token). */
-const TOKEN_KEY = 'digiwp.token'
+const TOKEN_KEY = 'wpagentra.token'
 export const getToken = () => localStorage.getItem(TOKEN_KEY) || ''
 export const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY))
 

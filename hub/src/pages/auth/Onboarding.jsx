@@ -13,7 +13,7 @@ import { t, digits } from '../../lib/i18n.js'
 // again, so the only "recovery" was creating a duplicate site. Keep the
 // pairing payload in sessionStorage (this tab only) while the pairing step is
 // open, and drop it the moment the user leaves the step on purpose.
-const PAIRING_KEY = 'digiwp.onboarding.pairing'
+const PAIRING_KEY = 'wpagentra.onboarding.pairing'
 
 function readPairing() {
   try {
@@ -252,7 +252,7 @@ export default function Onboarding() {
             <div style={{ fontSize: 12.5, lineHeight: 1.7, color: 'var(--gd-info-text)' }}>
               <Trans k="onboarding.input.pluginNote" />
               <div style={{ marginTop: 10 }}>
-                <a href="/digiwp-ai-bridge.zip" download style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12.5, fontWeight: 700, color: 'var(--gd-info)', textDecoration: 'none' }}>
+                <a href="/wpagentra-connector.zip" download style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12.5, fontWeight: 700, color: 'var(--gd-info)', textDecoration: 'none' }}>
                   <Icon name="download" size={15} /> {t('onboarding.input.download')}
                 </a>
               </div>

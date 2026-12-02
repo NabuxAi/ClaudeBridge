@@ -1,10 +1,10 @@
-// The DigiWP mascot as a custom element: <ani-doodle piece="digi-form" state="…">.
+// The WPAgentra mascot as a custom element: <ani-doodle piece="digi-form" state="…">.
 // Built into src/vendor/digi-mascot.js by scripts/build-mascot.sh; the panel loads it lazily.
 import { define } from "./engine/interactive";
 import { digiForm } from "./digiForm";
 
 // One pause button pauses Digi on every visit; remembered on this device only.
-const KEY = "digiwp.mascot.paused";
+const KEY = "wpagentra.mascot.paused";
 document.addEventListener("click", (e) => {
   const btn = (e.target as Element | null)?.closest?.(".ani-doodle-pause");
   if (!btn) return;

@@ -32,16 +32,6 @@ const AUTH_LEVELS = [
   { level: 'auto', icon: 'zap', tone: 'success' },
 ]
 
-// Prices are monthly Toman amounts; num() localises the digits/grouping.
-const PLANS = [
-  { key: 'basic', price: 190000, popular: false, variant: 'secondary' },
-  { key: 'pro', price: 490000, popular: true, variant: 'primary' },
-  // No "گزارش روزانه در تلگرام" here: the daily digest goes to the operator's
-  // fixed TELEGRAM_CHAT_ID, not to site owners (no owner Telegram channel
-  // exists). And no "تماس با فروش" CTA: /pricing offers pilot access, not a
-  // sales contact — the label must match what the destination actually does.
-  { key: 'agency', price: 990000, popular: false, variant: 'secondary' },
-]
 
 
 export default function Landing() {
@@ -159,31 +149,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Pricing teaser */}
-      <section style={{ background: 'var(--gd-bg-app)', borderTop: '1px solid var(--gd-border)' }}>
-        <div className="dwp-container" style={{ paddingBlock: 64 }}>
-          <div style={{ textAlign: 'center', maxWidth: 600, margin: '0 auto 36px' }}>
-            <span className="gd-sec-head__eyebrow">{t('landing.pricing.eyebrow')}</span>
-            <h2 style={{ fontSize: 30, fontWeight: 800, margin: '10px 0 0' }}>{t('landing.pricing.title')}</h2>
-          </div>
-          <div className="dwp-grid dwp-grid-3" style={{ alignItems: 'start' }}>
-            {PLANS.map((p) => (
-              <div key={p.key} style={{ background: 'var(--gd-bg-surface)', border: p.popular ? '2px solid var(--gd-primary)' : '1px solid var(--gd-border)', borderRadius: 'var(--gd-radius-xl)', padding: 26, boxShadow: p.popular ? 'var(--gd-shadow-md)' : 'var(--gd-shadow-xs)', position: 'relative' }}>
-                {p.popular && <span style={{ position: 'absolute', top: -12, insetInlineStart: 26, background: 'var(--gd-primary)', color: '#fff', fontSize: 11, fontWeight: 700, borderRadius: 999, padding: '4px 12px' }}>{t('landing.pricing.popular')}</span>}
-                <div style={{ fontSize: 16, fontWeight: 800 }}>{t(`landing.pricing.${p.key}.name`)}</div>
-                <div style={{ margin: '12px 0 4px' }}><span className="dwp-mono" style={{ fontSize: 30, fontWeight: 800 }}>{num(p.price)}</span></div>
-                <div style={{ fontSize: 12, color: 'var(--gd-text-muted)' }}>{t('landing.pricing.perMonth')}</div>
-                <div style={{ height: 1, background: 'var(--gd-border)', margin: '18px 0' }} />
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13.5, color: 'var(--gd-text-secondary)', marginBottom: 20 }}>
-                  {t(`landing.pricing.${p.key}.feats`).map((f) => <span key={f} style={{ display: 'flex', gap: 9 }}><Icon name="check" size={17} style={{ color: 'var(--gd-success)' }} /> {f}</span>)}
-                </div>
-                <Button as={Link} to="/pricing" variant={p.variant} size="md" fullWidth rightIcon="arrow-left">{t('landing.pricing.cta')}</Button>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
+      <section style={{ padding: '60px 24px', textAlign: 'center', background: 'var(--gd-bg-app)' }}><h2>WPAgentra Founding Pilot — $49 USD</h2><p>AI-powered WordPress and WooCommerce website care. 30 days, one site, guided onboarding. No automatic renewal.</p><Button as={Link} to="/pricing" variant="primary" size="lg">Buy founding pilot</Button></section>
       {/* CTA (ink) */}
       <div data-theme="ink" style={{ background: 'var(--gd-bg-app)' }}>
         <div className="dwp-container dwp-cta" style={{ paddingBlock: 60, display: 'flex', alignItems: 'center', gap: 30, flexWrap: 'wrap' }}>

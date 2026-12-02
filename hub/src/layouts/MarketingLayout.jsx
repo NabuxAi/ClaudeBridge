@@ -20,7 +20,7 @@ export default function MarketingLayout() {
             <a href="#authority">{t('layout.mkt.authority')}</a>
             <Link to="/pricing">{t('layout.mkt.pricing')}</Link>
           </nav>
-          <LanguageSwitcher />
+
           <span className="dwp-desktop-only" style={{ width: 1, height: 24, background: 'var(--gd-border)' }} />
           <Button as={Link} to="/login" variant="ghost" size="sm">{t('layout.mkt.login')}</Button>
           <Button as={Link} to="/register" variant="primary" size="sm">{t('layout.mkt.register')}</Button>
@@ -34,7 +34,7 @@ export default function MarketingLayout() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
               <span className="dwp-brandmark" style={{ width: 32, height: 32, borderRadius: 9 }}><Icon name="shield-check" size={18} /></span>
-              <span style={{ fontWeight: 800, fontSize: 15 }}>Digi<b style={{ color: 'var(--gd-primary)' }}>WP</b></span>
+              <span style={{ fontWeight: 800, fontSize: 15 }}>WP<b style={{ color: 'var(--gd-primary)' }}>Agentra</b></span>
             </div>
             <p style={{ fontSize: 12.5, lineHeight: 1.75, color: 'var(--gd-text-muted)', margin: 0, maxWidth: 230 }}>
               {t('layout.footer.blurb')}
@@ -69,7 +69,7 @@ export default function MarketingLayout() {
         <div style={{ borderTop: '1px solid var(--gd-border)' }}>
           <div className="dwp-container" style={{ padding: '16px 40px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, color: 'var(--gd-text-muted)' }}>
             <span>{t('layout.footer.copyright', { year: date(BUILD_TIME, { year: 'numeric' }) })}</span>
-            <span className="dwp-mono">ai.digiwp.com</span>
+            <span className="dwp-mono">WPAgentra</span>
           </div>
         </div>
       </footer>

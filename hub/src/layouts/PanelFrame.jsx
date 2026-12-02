@@ -17,10 +17,10 @@ export default function PanelFrame({ nav, title, subtitle, brandSub, sidebarHead
   const navigate = useNavigate()
   const location = useLocation()
   const [theme, setTheme] = useState(() => {
-    const stored = read('digiwp.panel.theme', '')
+    const stored = read('wpagentra.panel.theme', '')
     return ['dark', 'light'].includes(stored) ? stored : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
   })
-  const [collapsed, setCollapsed] = useState(() => read('digiwp.panel.collapsed', 'false') === 'true')
+  const [collapsed, setCollapsed] = useState(() => read('wpagentra.panel.collapsed', 'false') === 'true')
   const [mobile, setMobile] = useState(() => matchMedia('(max-width: 860px)').matches)
   const [open, setOpen] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
@@ -82,12 +82,12 @@ export default function PanelFrame({ nav, title, subtitle, brandSub, sidebarHead
 
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark'
-    setTheme(next); save('digiwp.panel.theme', next)
+    setTheme(next); save('wpagentra.panel.theme', next)
   }
   const toggleMenu = () => {
     if (mobile) { setOpen(false); return }
     const next = !collapsed
-    setCollapsed(next); save('digiwp.panel.collapsed', String(next))
+    setCollapsed(next); save('wpagentra.panel.collapsed', String(next))
   }
   const signOut = async () => {
     if (signingOut) return
@@ -120,9 +120,9 @@ export default function PanelFrame({ nav, title, subtitle, brandSub, sidebarHead
         <button type="button" className="panel-collapse" onClick={toggleMenu} aria-label={mobile ? t('common.close') : t(collapsed ? 'shell.panel.expand' : 'shell.panel.collapse')} aria-expanded={mobile ? open : !collapsed} aria-controls="panel-menu">
           <Icon name={collapsed && !mobile ? 'chevron-left' : 'chevron-right'} size={18} />
         </button>
-        <Link to="/app" className="panel-brand" aria-label="DigiWP Ai Support">
+        <Link to="/app" className="panel-brand" aria-label="WPAgentra">
           <span className="panel-brand__mark"><Icon name="shield-check" size={35} /></span>
-          <span className="panel-brand__text"><strong>DigiWP <b>Ai Support</b></strong><small>{brandSub || t('shell.account.brandSub')}</small></span>
+          <span className="panel-brand__text"><strong>WPAgentra <b>AI Site Manager</b></strong><small>{brandSub || t('shell.account.brandSub')}</small></span>
         </Link>
         {sidebarHeader && <div className="panel-sidebar__context">{sidebarHeader}</div>}
         {menuTitle && <div className="panel-nav__caption" title={menuTitle}>{menuTitle}</div>}

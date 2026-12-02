@@ -1,4 +1,4 @@
-// DIGI — DigiWP's guardian, keeping the sign-in, sign-up and invitation forms company.
+// DIGI — WPAgentra's guardian, keeping the sign-in, sign-up and invitation forms company.
 //
 // The idea in one sentence: handing a stranger the keys to your WordPress site is a nervous
 // moment, so the little guardian who will watch those sites reads along with you, looks away
@@ -322,7 +322,7 @@ const draw = (ctx: Ctx, t: number, env: Env, s: InputState) => {
 
 export const digiForm: Piece = {
   meta: {
-    title: "Digi, the DigiWP guardian",
+    title: "Digi, the WPAgentra guardian",
     W, H, loop: LOOP,
     alt: "Digi, a small green robot with a browser window for a head and a plug for a tail, reads along as you fill in the form, covers his eyes while you type a password and cheers when you are in.",
   },

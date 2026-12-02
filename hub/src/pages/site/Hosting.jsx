@@ -209,7 +209,7 @@ export default function Hosting() {
           label={t('hosting.callback.label')}
           hint={t('hosting.callback.hint')}
         >
-          <Input value={form.callbackUrl} onChange={(e) => set('callbackUrl')(e.target.value)} placeholder="https://api.digiwp.com/v1" dir="ltr" />
+          <Input value={form.callbackUrl} onChange={(e) => set('callbackUrl')(e.target.value)} placeholder="https://your-site.example/api" dir="ltr" />
         </Field>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'flex-end', marginTop: 4, flexWrap: 'wrap' }}>

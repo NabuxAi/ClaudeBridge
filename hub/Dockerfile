@@ -14,9 +14,10 @@ RUN --mount=type=secret,id=ca_bundle,target=/tmp/ca.crt \
     npm ci --include=dev --no-audit --no-fund --registry=${NPM_REGISTRY}
 COPY . .
 # The API endpoint is configurable via build args and defaults to the server API domain.
-ARG VITE_API_BASE_URL=https://api.digiwp.com/v1
+ARG VITE_API_BASE_URL=/api
+ARG VITE_PAYPAL_PAYMENT_LINK=
 ARG VITE_USE_MOCK=0
-ENV VITE_USE_MOCK=${VITE_USE_MOCK} VITE_API_BASE_URL=${VITE_API_BASE_URL}
+ENV VITE_USE_MOCK=${VITE_USE_MOCK} VITE_API_BASE_URL=${VITE_API_BASE_URL} VITE_PAYPAL_PAYMENT_LINK=${VITE_PAYPAL_PAYMENT_LINK}
 RUN npm run build
 
 # ---- serve static + proxy /api ----

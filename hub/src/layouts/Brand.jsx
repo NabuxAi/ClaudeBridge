@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import Icon from '../lib/icons.jsx'
 
-// The DigiWP wordmark. `sub` shows the small caption under it.
+// The WPAgentra wordmark. `sub` shows the small caption under it.
 export default function Brand({ to = '/', size = 'md', sub }) {
   const mark = size === 'sm' ? 32 : 38
   const font = size === 'sm' ? 15 : 16
@@ -12,8 +12,8 @@ export default function Brand({ to = '/', size = 'md', sub }) {
       </span>
       <span>
         <span style={{ fontWeight: 800, fontSize: font, letterSpacing: '-.01em', display: 'block', lineHeight: 1.1 }}>
-          Digi<b style={{ color: 'var(--gd-primary)' }}>WP</b>
-          {size !== 'sm' && <span style={{ color: 'var(--gd-text-muted)', fontWeight: 700, fontSize: 13 }}> Ai Support</span>}
+          WP<b style={{ color: 'var(--gd-primary)' }}>Agentra</b>
+          {size !== 'sm' && <span style={{ color: 'var(--gd-text-muted)', fontWeight: 700, fontSize: 13 }}> AI Site Manager</span>}
         </span>
         {sub && <span style={{ fontSize: 10.5, color: 'var(--gd-text-muted)', fontWeight: 600 }}>{sub}</span>}
       </span>

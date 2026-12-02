@@ -13,7 +13,7 @@
 // and caret) on it go into the log, with its rectangle in piece coordinates. controller.setState()
 // logs a UI state ("busy", "success", "error"...). Everything else the page does is its own.
 // Vendored from anidoodle (engine/src/hosts/interactive.ts, Apache-2.0). Two changes: the bake
-// stats come from a local stub (DigiWP's piece draws vectors live and bakes nothing), and the
+// stats come from a local stub (WPAgentra's piece draws vectors live and bakes nothing), and the
 // canvas is transparent so the mascot stands on the panel's glass instead of a painted sheet.
 import type { Ctx, Env, Layer } from "./types";
 import { HZ, restState, stateAt, type InputEvent, type InputLog, type InputState, type Piece } from "./input";
@@ -65,7 +65,7 @@ export const mount = (el: HTMLElement, piece: Piece, opts: MountOptions = {}): C
   el.appendChild(canvas);
   const cpu = (opts.raster ?? window.__ANI_RASTER__) === "cpu"; surface = surfaceFor(cpu);
   opts = { ...opts, sampleEvery: opts.sampleEvery ?? window.__ANI_SAMPLE__, syncTiming: opts.syncTiming ?? window.__ANI_SYNC__ };
-  const ctx = canvas.getContext("2d", { alpha: true, willReadFrequently: cpu }) /* DigiWP: transparent, Digi stands on the panel's glass */ as CanvasRenderingContext2D;
+  const ctx = canvas.getContext("2d", { alpha: true, willReadFrequently: cpu }) /* WPAgentra: transparent, Digi stands on the panel's glass */ as CanvasRenderingContext2D;
 
   // ---------------------------------------------------------------- clock and log
   const log: InputLog = [];

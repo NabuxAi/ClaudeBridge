@@ -6,7 +6,7 @@
     "ctaRegister": "Create account",
     "ctaPricing": "See pricing",
     "pointInstall": "Set up in 2 minutes",
-    "pointNoCard": "No bank card needed for pilot access",
+    "pointNoCard": "30-day founding offer available",
     "previewTag": "Panel preview",
     "previewTitle": "Your site's status",
     "previewSub": "Shown here once your site is connected",
@@ -76,7 +76,7 @@
     "eyebrow": "Simple pricing",
     "title": "A plan for every size",
     "popular": "Most popular",
-    "perMonth": "Toman / month",
+    "perMonth": "USD / 30-day pilot",
     "cta": "Request access",
     "basic": {
       "name": "Basic",

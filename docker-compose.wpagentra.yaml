@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wpagentra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a dedicated database password}
+      POSTGRES_DB: wpagentra
+    volumes: [wpagentra-db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wpagentra -d wpagentra"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  server:
+    build: {context: ., dockerfile: server/Dockerfile}
+    restart: unless-stopped
+    environment:
+      PORT: 8787
+      DATABASE_URL: postgres://wpagentra:${POSTGRES_PASSWORD}@db:5432/wpagentra
+      AUTH_SECRET: ${AUTH_SECRET:?Set a new dedicated auth secret}
+      CORS_ORIGIN: ${PUBLIC_PANEL_URL:?Set public WPAgentra URL}
+      PUBLIC_PANEL_URL: ${PUBLIC_PANEL_URL}
+      PUBLIC_BASE_URL: ${PUBLIC_PANEL_URL}/api
+      LIVE: '1'
+      SEED_DEMO: '0'
+      SERVER_REGION: intl
+      EMAIL_SERVER: ${EMAIL_SERVER:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      PEER_RELAY_URL: ''
+      PEER_RELAY_SECRET: ''
+      AQAYEPARDAKHT_PIN: ''
+    depends_on:
+      db: {condition: service_healthy}
+    expose: ['8787']
+  hub:
+    build:
+      context: ./hub
+      args:
+        VITE_API_BASE_URL: /api
+        VITE_USE_MOCK: '0'
+        VITE_PAYPAL_PAYMENT_LINK: ${PAYPAL_PAYMENT_LINK:-https://www.paypal.com/ncp/payment/PLB-TAMSPHJAMZ2J}
+    depends_on: [server]
+    ports: ['127.0.0.1:${WPAGENTRA_LOCAL_PORT:-18081}:80']
+volumes:
+  wpagentra-db:

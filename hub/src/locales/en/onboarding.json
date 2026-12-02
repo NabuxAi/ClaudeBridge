@@ -33,16 +33,16 @@
       "subdomain": "I confirm WordPress is installed on the subdomain shown above.",
       "subdomain-subfolder": "I confirm WordPress is installed in this subfolder on this subdomain."
     },
-    "pluginNote": "Install the <b>DigiWp Ai Bridge</b> plugin and turn on “Connector Mode”. The plugin accepts only commands signed by your server and does nothing on the site on its own.",
-    "download": "Download the DigiWp Ai Bridge plugin",
+    "pluginNote": "Install the <b>WPAgentra Connector</b> plugin and turn on “Connector Mode”. The plugin accepts only commands signed by your server and does nothing on the site on its own.",
+    "download": "Download the WPAgentra Connector plugin",
     "submit": "Create connection key",
     "later": "Later",
     "failed": "Could not add the site."
   },
   "wordpress": {
     "begin": "Verify access from WordPress",
-    "instructions": "Open the DigiWp Ai Bridge plugin (version 3.9.3 or newer) and enter your account email and code under Verify a DigiWP account. The code expires in 10 minutes. Approval grants read-only access.",
-    "email": "DigiWP account email",
+    "instructions": "Open the WPAgentra Connector plugin (version 3.9.3 or newer) and enter your account email and code under Verify a WPAgentra account. The code expires in 10 minutes. Approval grants read-only access.",
+    "email": "WPAgentra account email",
     "code": "Verification code",
     "openPlugin": "Open the WordPress plugin settings",
     "check": "Check WordPress approval",
@@ -53,7 +53,7 @@
   },
   "pair": {
     "title": "Pair the connector",
-    "sub": "On <b>{name}</b>: go to <mono>Tools → DigiWp Ai Bridge → Hub Connector Mode</mono> and enter these two values. This secret is shown only this once.",
+    "sub": "On <b>{name}</b>: go to <mono>Tools → WPAgentra Connector → Hub Connector Mode</mono> and enter these two values. This secret is shown only this once.",
     "serverUrl": "Hub server URL",
     "secret": "Shared secret",
     "stepsTitle": "Steps",

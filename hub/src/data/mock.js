@@ -648,12 +648,12 @@ const faDigits = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d
 // a realistically incomplete setup: email works, nothing else does.
 export const hostingOptions = () => delay({
   regions: [
-    { id: 'ir', label: 'ایران', note: 'درخواست‌ها از سرور داخلی ما فرستاده می‌شود و آدرس بازگشتی هم داخلی است.' },
-    { id: 'intl', label: 'خارج از ایران', note: 'درخواست‌ها از سرور بین‌المللی ما فرستاده می‌شود.' },
+    { id: 'ir', label: 'Region A', note: 'درخواست‌ها از سرور داخلی ما فرستاده می‌شود و آدرس بازگشتی هم داخلی است.' },
+    { id: 'intl', label: 'خارج از Region A', note: 'درخواست‌ها از سرور بین‌المللی ما فرستاده می‌شود.' },
     { id: 'unknown', label: 'نمی‌دانم', note: 'با تنظیمات پیش‌فرض کار می‌کنیم. اگر بررسی‌ها کند بود یا به سایت نرسید، این را مشخص کنید.' },
   ],
   providers: [
-    { id: 'iranserver', label: 'ایران سرور', region: 'ir', traits: [] },
+    { id: 'iranserver', label: 'Regional Server', region: 'ir', traits: [] },
     { id: 'parspack', label: 'پارس‌پک', region: 'ir', traits: [] },
     { id: 'abrarvan', label: 'ابر آروان', region: 'ir', traits: ['cdn'] },
     { id: 'hetzner', label: 'Hetzner', region: 'intl', traits: [] },

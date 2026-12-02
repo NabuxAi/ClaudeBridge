@@ -27,7 +27,7 @@
   "trialEndedOn": "Trial access ended on <date>{date}</date>. Adding new sites is paused until a subscription is activated.",
   "nextRenewal": "Next renewal: <date>{date}</date>",
   "noRenewal": "No renewal period on record.",
-  "perMonth": "toman / month",
+  "perMonth": "USD / month",
   "sitesUsed": "Sites used",
   "usage": "{used} of {limit}",
   "unlimited": "unlimited",
@@ -39,7 +39,7 @@
     "notActive": "Payment is not active yet.",
     "disabled": "Disabled",
     "note": "No charges are being made right now. To activate payment, contact the sales team.",
-    "gateway": "Aqayepardakht",
+    "gateway": "PayPal",
     "gatewayNote": "Pay by any Shetab bank card on the gateway’s secure page.",
     "enabled": "Active",
     "noCardStored": "Your card details are entered on the bank’s page and are never stored here."
