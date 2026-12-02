@@ -103,7 +103,7 @@ export function toBlockSpecs(input) {
   out.push(heading(p.hero.headline,1))
   if(p.hero.description) out.push(para(p.hero.description))
   if(p.hero.cta) out.push({name:'core/buttons',inner:[
-    {name:'core/button',content:'<div class="wp-block-button"><span class="wp-block-button__link wp-element-button">'+html(p.hero.cta)+'</span></div>'},
+    {name:'core/button',content:'<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">'+html(p.hero.cta)+'</a></div>'},
   ]})
   out.push({name:'core/separator',content:'<hr class="wp-block-separator has-alpha-channel-opacity"/>'})
   for(const s of p.sections){
@@ -207,12 +207,12 @@ export async function createDesignDraft(site,userId,id,{callTool=connector.callT
   entry.used=true // No automatic retry after a possibly-successful remote request.
   const result=toolData(await callTool({url:site.url,secret:site.secret,siteKey:site.site_key},
     entry.payload.tool,entry.payload.args))
-  const postId=Number(result.post_id??result.id??result.data?.id)
-  const status=result.status??result.data?.status
+  const postId=Number(result.data?.id??result.post_id??result.id)
+  const status=result.data?.status??result.status
   if(result?.ok===false || status!=='draft'||!Number.isSafeInteger(postId)||postId<1)
     throw new DesignStudioError('Could not verify that WordPress created a draft. Check your drafts before retrying.',502)
-  events.record({siteId:site.id,kind:'action',severity:'info',title:'Design Studio created draft',
-    detail:{by:String(userId),postId,builder:entry.builder,status:'draft'}}).catch(()=>{})
+  await events.record({siteId:site.id,kind:'action',severity:'info',title:'Design Studio created draft',
+    detail:{by:String(userId),postId,builder:entry.builder,status:'draft'}}).catch(()=>{throw new DesignStudioError('Draft created but audit recording failed. Check existing drafts before retrying.',502)})
   return {ok:true,status:'draft',builder:entry.builder,postId,
     editUrl:/^https?:\/\//.test(result.edit_url||'')?result.edit_url:null}
 }
