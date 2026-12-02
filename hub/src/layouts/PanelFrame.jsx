@@ -141,7 +141,7 @@ export default function PanelFrame({ nav, title, subtitle, brandSub, sidebarHead
         {sidebarFooter && <div className="panel-sidebar__extra">{sidebarFooter}</div>}
         <div className="panel-sidebar__footer">
           <Button variant="ghost" leftIcon="log-out" loading={signingOut} onClick={signOut} title={collapsed ? t('shell.signOut') : undefined} aria-label={t('shell.signOut')}>{t('shell.signOut')}</Button>
-          <a className="panel-version" href="https://github.com/NabuxAi/ClaudeBridge/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" aria-label={t('shell.panel.releaseNotes', { version })} title={t('shell.panel.releaseNotes', { version })}>
+          <a className="panel-version" href="https://github.com/NabuxAi/wp-agentra/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" aria-label={t('shell.panel.releaseNotes', { version })} title={t('shell.panel.releaseNotes', { version })}>
             <span dir="ltr">v{version}</span>
           </a>
         </div>

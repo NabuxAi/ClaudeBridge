@@ -7,9 +7,9 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const sources = [
-  'wp-claude-bridge.php',
+  'wp-agentra.php',
   'dist/digiwp-ai-bridge/digiwp-ai-bridge.php',
-  'dist/digi-ai-bridge/digi-ai-bridge.php',
+  'dist/wpagentra-connector/wpagentra-connector.php',
 ]
 const hasPhp = spawnSync('php', ['-v']).status === 0
 

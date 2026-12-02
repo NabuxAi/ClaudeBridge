@@ -1,0 +1,8 @@
+{
+  "name": "WPAgentra Connector",
+  "slug": "wpagentra-connector",
+  "version": "3.9.8",
+  "download_url": "https://wpagentra.nabuxai.com/wpagentra-connector.zip",
+  "homepage": "https://wpagentra.nabuxai.com",
+  "tested": "6.7"
+}

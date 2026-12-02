@@ -162,7 +162,7 @@ services:
       # compose is run, which is a checkout locally and Coolify's application
       # directory in production — and a missing bind source is not an error to
       # Docker, it is a directory to create. That is how the demo ended up with
-      # a FOLDER named wp-claude-bridge.php and no plugin, silently, for weeks.
+      # a FOLDER named wp-agentra.php and no plugin, silently, for weeks.
     depends_on:
       - demo-db
     expose:

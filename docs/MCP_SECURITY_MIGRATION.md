@@ -27,7 +27,7 @@
 ## Tests
 
 ```bash
-php -l wp-claude-bridge.php
+php -l wp-agentra.php
 cd server
 npm ci
 node --test test/connector.test.js test/site-address.test.js

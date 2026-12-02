@@ -1,14 +1,22 @@
+# WP Agentra
+
+WP Agentra is the canonical project name. Existing DigiWP installations retain their plugin slug, stored settings, HMAC signing headers and legacy REST namespace.
+
+- Full source: wp-agentra.php. New endpoint: /wp-json/wp-agentra/v1/mcp; legacy /wp-json/claude-bridge/v1/mcp remains supported.
+- International private connector: scripts/build-wpagentra-connector.sh.
+- WordPress.org edition: wordpress-directory/agentra, a separate editorial-only implementation; build with python scripts/build-agentra-directory.py. It does not contain arbitrary code editing or execution, file management, external updater, or generic REST proxy. Submission name is Agentra due to directory naming restrictions.
+
 <div align="center">
 
-# 🌉 WP Claude Bridge
+# 🌉 WP Agentra
 
-### Turn any WordPress site into a full self-hosted **MCP server** — and let Claude run it.
+### Turn any WordPress site into a full self-hosted **MCP server** — for authorized MCP clients.
 
 *Edit theme & plugin files, scaffold plugins, control posts, pages, WooCommerce, settings, the database… 130+ tools, one URL, zero middlemen.*
 
 <br>
 
-[![Version](https://img.shields.io/badge/version-3.9.6-6c47ff?style=for-the-badge)](https://github.com/)
+[![Version](https://img.shields.io/badge/version-3.9.8-6c47ff?style=for-the-badge)](https://github.com/)
 [![License](https://img.shields.io/badge/license-GPLv2-blue?style=for-the-badge)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
 [![WordPress](https://img.shields.io/badge/WordPress-5.6%2B-21759B?style=for-the-badge&logo=wordpress&logoColor=white)](https://wordpress.org)
@@ -34,7 +42,7 @@
 
 ## ⚡ What is this?
 
-`WP Claude Bridge` is a **single PHP file** you drop into any WordPress site. It exposes a complete [Model Context Protocol](https://modelcontextprotocol.io) server so **Claude (or any MCP client) can operate your whole site** — read and write files, build plugins, manage content, drive WooCommerce, query the database, flush caches.
+`WP Agentra` is a **single PHP file** you drop into any WordPress site. It exposes a complete [Model Context Protocol](https://modelcontextprotocol.io) server so **Claude (or any MCP client) can operate your whole site** — read and write files, build plugins, manage content, drive WooCommerce, query the database, flush caches.
 
 No SaaS. No monthly fee. No external proxy. **Your server, your data, your rules.** A free, open alternative to WPVibe and EasyMCP.
 
@@ -49,7 +57,7 @@ No SaaS. No monthly fee. No external proxy. **Your server, your data, your rules
 > bridge that only accepts HMAC-signed commands from your server (no direct access).
 >
 > - [`hub/`](hub) — the panel UI (React) · [`server/`](server) — the واسط server (Node) ·
->   connector mode lives in `wp-claude-bridge.php` (Tools → Claude Bridge).
+>   connector mode lives in `wp-agentra.php` (Tools → WP Agentra).
 > - Flow: `you → hub → your server → connector (this plugin) → managed WP site`.
 
 ---
@@ -76,9 +84,9 @@ No SaaS. No monthly fee. No external proxy. **Your server, your data, your rules
 
 ## 🚀 Install
 
-1. **Download** `wp-claude-bridge.php` (or zip it as `wp-claude-bridge.zip`).
+1. **Download** `wp-agentra.php` (or zip it as `wp-claude-bridge.zip`).
 2. WordPress admin → **Plugins → Add New → Upload Plugin** → install & activate.
-3. Go to **Tools → Claude Bridge** and copy the **ready-made URL with token**:
+3. Go to **Tools → WP Agentra** and copy the **ready-made URL with token**:
    ```
    https://your-site.com/wp-json/claude-bridge/v1/mcp?token=XXXXXXXX
    ```
@@ -166,7 +174,7 @@ PRs, issues, and ideas are **very welcome** — this is built to grow with the c
 
 ```bash
 git clone https://github.com/<you>/wp-claude-bridge.git
-# Drop wp-claude-bridge.php into wp-content/plugins/wp-claude-bridge/ on a local WP, activate, hack away.
+# Drop wp-agentra.php into wp-content/plugins/wp-claude-bridge/ on a local WP, activate, hack away.
 ```
 
 **Good first contributions:**

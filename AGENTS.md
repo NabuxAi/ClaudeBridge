@@ -1,4 +1,4 @@
-# ClaudeBridge / DigiWP agent guide
+# WPAgentra / DigiWP agent guide
 
 > این فایل نقطه شروع همه عامل‌های هوش مصنوعی است. بررسی پایه پروژه در تاریخ
 > 2026-08-14 انجام شده است؛ کل پروژه را از ابتدا audit نکنید. ابتدا این سند را
@@ -37,7 +37,7 @@ Site owner -> Hub (React) -> relay server (Node/PostgreSQL)
 AI/MCP client --------------------------------> WordPress plugin directly
 ```
 
-1. `wp-claude-bridge.php`
+1. `wp-agentra.php`
    - Canonical, single-file WordPress plugin.
    - Turns a WordPress site into an MCP server and also supports stricter Hub
      Connector Mode.
@@ -74,13 +74,13 @@ AI/MCP client --------------------------------> WordPress plugin directly
    - The browser must never receive managed-site secrets or contact sites
      directly.
 
-The source/open-source name is **WP Claude Bridge**. The self-hosted branded
+The source/open-source name is **WP Agentra**. The self-hosted branded
 artifact is **DigiWp Ai Bridge**. The customer SaaS/panel is **DigiWP Ai
 Support**. Keep these roles explicit instead of mixing the names casually.
 
 ## Repository map
 
-- `wp-claude-bridge.php` — canonical plugin source and WordPress admin UI.
+- `wp-agentra.php` — canonical plugin source and WordPress admin UI.
 - `skills/` — repository-side WordPress engineering playbooks. As of `3.7.5`
   they are not copied into either WordPress release archive; security-review
   documents contain literal vulnerable-code examples that do not belong in a
@@ -784,8 +784,8 @@ pipeline needs:
 - automatic rollback on a failed health check;
 - a durable record of the old/new version and rollback outcome.
 
-Relevant lines: `wp-claude-bridge.php:2657-2750`,
-`wp-claude-bridge.php:4098-4178`, `server/src/policy.js`.
+Relevant lines: `wp-agentra.php:2657-2750`,
+`wp-agentra.php:4098-4178`, `server/src/policy.js`.
 
 **Status: resolved in 3.8.0 (transactional manual pipeline).** The manual
 `update_apply` job now IS the pipeline this finding asked for: preflight (free
@@ -827,7 +827,7 @@ Required direction:
 
 Relevant code: `cb_backup_dir()`, `cb_backup_dirs()`, `cb_backup_find_meta()`,
 `cb_backup_list()`, `cb_backup_prune()`, `cb_op_backup_read()`,
-`cb_job_backup_restore()` in `wp-claude-bridge.php`; `docs/SECURITY.md`.
+`cb_job_backup_restore()` in `wp-agentra.php`; `docs/SECURITY.md`.
 
 **Status: resolved (defense in depth).** `cb_backup_dir()` now prefers a
 `cb-backups-<hash>` directory next to `ABSPATH` (outside the document root) and
@@ -989,7 +989,7 @@ tools" instead of 58. The "130+ tools" copy landed in `README.md`,
 subtitles still read "100+ tools" as of 2026-10-02 (this pass touched version
 badges only). README version badges were aligned to `CB_VERSION` `3.9.1` on
 2026-10-02 (the badge line in `README.md` and all eight translated READMEs;
-`CB_VERSION` verified at `wp-claude-bridge.php:14`) — re-check them with the
+`CB_VERSION` verified at `wp-agentra.php:14`) — re-check them with the
 next release touch. The external-services/privacy disclosure exists as
 `docs/PRIVACY.md` plus the draft hub `/privacy` and `/terms` pages
 (2026-10-01); keeping all three in sync with every data-flow change is the
@@ -1160,7 +1160,7 @@ English source strings and stubbing `__`/`_x` as identity, then re-gated):
   338 passed; 0 failed; 19 skipped for `CB_TEST_DATABASE_URL`.
 - Plugin artifacts rebuilt first (`scripts/build-digiwp-ai-bridge.sh`,
   `scripts/build-wporg-bridge.sh`) per the ordering requirement, then
-  `php -l` passed for `wp-claude-bridge.php` and both dist artifacts
+  `php -l` passed for `wp-agentra.php` and both dist artifacts
   (all three pin `CB_VERSION` `3.9.1`).
 - Hub `npm run lint` and `npm run build`: both ok.
 
@@ -1182,7 +1182,7 @@ draft legal pages — run after the gate's final repair round):
 - Server suite without PostgreSQL: the gate reports ok; its summary
   carries no counts for this pass.
 - Plugin artifacts: build ok for both release scripts, and `php -l`
-  passed for `wp-claude-bridge.php` and both dist artifacts (all three
+  passed for `wp-agentra.php` and both dist artifacts (all three
   pin `CB_VERSION` `3.9.1`).
 - Hub `npm run lint` and `npm run build`: both ok.
 
@@ -1209,7 +1209,7 @@ sync; the full gate was NOT run in this wave, same rule as every wave below):
 - Hub `npm run lint` passed after the account-shell header «خروج» button,
   the api.js logout rewiring (server revoke first, token cleared in every
   outcome), and the Terms/Privacy data-flow sync.
-- `php -l` re-passed for `wp-claude-bridge.php` and both dist artifacts (all
+- `php -l` re-passed for `wp-agentra.php` and both dist artifacts (all
   three pin `CB_VERSION` `3.9.1`, matching the committed self-hosted ZIP).
 
 Wave-scoped verification on 2026-10-02 (web-push/VAPID wave; the full gate
@@ -1369,7 +1369,7 @@ Verified on 2026-09-30 (after the SMTP-mail/auth wave, commit `4d7dc2d`):
 - Hub `npm run lint` and `npm run build` both passed after the auth reskin.
 - `php -l` was not re-run in this wave: `4d7dc2d` touched no plugin PHP
   source (13 files, all under `hub/` and `server/`). PHP verification was
-  refreshed on 2026-10-02: `php -l` passed for `wp-claude-bridge.php` and both
+  refreshed on 2026-10-02: `php -l` passed for `wp-agentra.php` and both
   dist artifacts; all three pin `CB_VERSION` `3.9.1`, matching the committed
   `hub/public/digiwp-ai-bridge.zip`.
 
@@ -1609,10 +1609,16 @@ On Linux/CI or an environment with bash, PHP, zip, Node, and PostgreSQL:
 
 ```bash
 bash scripts/build-digiwp-ai-bridge.sh
+WPAGENTRA_PUBLIC_URL=https://wpagentra.nabuxai.com bash scripts/build-wpagentra-connector.sh
+bash scripts/build-standalone-bridge.sh
 bash scripts/build-wporg-bridge.sh
+php -l wp-agentra.php
 php -l wp-claude-bridge.php
 php -l dist/digiwp-ai-bridge/digiwp-ai-bridge.php
-php -l dist/digi-ai-bridge/digi-ai-bridge.php
+php -l dist/wpagentra-connector/wpagentra-connector.php
+php -l dist/wp-claude-bridge/wp-claude-bridge.php
+php -l dist/agentra/agentra.php
+php scripts/test-agentra-regressions.php
 
 cd server
 npm ci

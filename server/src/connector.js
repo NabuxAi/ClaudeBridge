@@ -4,7 +4,7 @@
 // This module speaks to the WP Claude Bridge plugin running in
 // "Hub Connector Mode". It signs every request exactly the way the
 // plugin verifies it, so the plugin accepts ONLY traffic from this
-// server. Signature scheme (must match wp-claude-bridge.php):
+// server. Signature scheme (must match wp-agentra.php):
 //
 //   sig  = HMAC_SHA256( `${ts}\n${nonce}\n${rawBody}` , secret )   // hex
 //   headers: X-DigiWP-Timestamp: ts (unix seconds)

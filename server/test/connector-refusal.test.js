@@ -16,9 +16,9 @@ import { dirname, join } from 'node:path'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const SOURCES = [
-  'wp-claude-bridge.php',
+  'wp-agentra.php',
   'dist/digiwp-ai-bridge/digiwp-ai-bridge.php',
-  'dist/digi-ai-bridge/digi-ai-bridge.php',
+  'dist/wpagentra-connector/wpagentra-connector.php',
 ]
 const hasPhp = spawnSync('php', ['-v'], { encoding: 'utf8' }).status === 0
 

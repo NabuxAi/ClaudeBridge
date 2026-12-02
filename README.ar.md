@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌉 WP Claude Bridge
+# 🌉 WP Agentra
 
 ### حوّل أي موقع WordPress إلى **خادم MCP** كامل مستضاف ذاتيًا — ودع Claude يديره.
 
@@ -36,7 +36,7 @@
 
 ## ⚡ ما هذا؟
 
-`WP Claude Bridge` هو **ملف PHP واحد** تُسقطه في أي موقع WordPress. يكشف خادم [Model Context Protocol](https://modelcontextprotocol.io) كاملًا بحيث **يستطيع Claude (أو أي عميل MCP) تشغيل موقعك بالكامل** — قراءة الملفات والكتابة فيها، وبناء الإضافات، وإدارة المحتوى، وقيادة WooCommerce، والاستعلام من قاعدة البيانات، وتفريغ الذاكرة المؤقتة.
+`WP Agentra` هو **ملف PHP واحد** تُسقطه في أي موقع WordPress. يكشف خادم [Model Context Protocol](https://modelcontextprotocol.io) كاملًا بحيث **يستطيع Claude (أو أي عميل MCP) تشغيل موقعك بالكامل** — قراءة الملفات والكتابة فيها، وبناء الإضافات، وإدارة المحتوى، وقيادة WooCommerce، والاستعلام من قاعدة البيانات، وتفريغ الذاكرة المؤقتة.
 
 لا SaaS. لا رسوم شهرية. لا وكيل خارجي. **خادمك، وبياناتك، وقواعدك.** بديل مجاني ومفتوح لـ WPVibe وEasyMCP.
 
@@ -65,9 +65,9 @@
 
 ## 🚀 التثبيت
 
-1. **نزّل** `wp-claude-bridge.php` (أو اضغطه كـ `wp-claude-bridge.zip`).
+1. **نزّل** `wp-agentra.php` (أو اضغطه كـ `wp-claude-bridge.zip`).
 2. لوحة تحكم WordPress ← **Plugins → Add New → Upload Plugin** ← ثبّت وفعّل.
-3. اذهب إلى **Tools → Claude Bridge** وانسخ **الرابط الجاهز مع الرمز**:
+3. اذهب إلى **Tools → WP Agentra** وانسخ **الرابط الجاهز مع الرمز**:
    ```
    https://your-site.com/wp-json/claude-bridge/v1/mcp?token=XXXXXXXX
    ```
@@ -130,7 +130,7 @@
 
 ```bash
 git clone https://github.com/<you>/wp-claude-bridge.git
-# Drop wp-claude-bridge.php into wp-content/plugins/wp-claude-bridge/ on a local WP, activate, hack away.
+# Drop wp-agentra.php into wp-content/plugins/wp-claude-bridge/ on a local WP, activate, hack away.
 ```
 
 **أفضل المساهمات الأولى:**

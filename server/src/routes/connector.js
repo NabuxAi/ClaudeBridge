@@ -17,16 +17,35 @@ router.use(i18nMiddleware)
 
 // Plugin self-update manifest (public). The DigiWp Ai Bridge connector polls this
 // to discover + auto-install newer versions straight from the server.
-const MANIFEST_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'plugin-manifest.json')
-router.get('/plugin/manifest', (_req, res) => {
+const manifestDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const manifests = {
+  'digiwp-ai-bridge': ['plugin-manifest.json', 'PLUGIN_DOWNLOAD_URL'],
+  'wpagentra-connector': ['wpagentra-plugin-manifest.json', 'WPAGENTRA_DOWNLOAD_URL'],
+}
+export function defaultManifestSlug(env = process.env) {
+  if (env.PLUGIN_DISTRIBUTION === 'wpagentra-connector') return 'wpagentra-connector'
+  if (env.PLUGIN_DISTRIBUTION === 'digiwp-ai-bridge') return 'digiwp-ai-bridge'
   try {
-    const m = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'))
-    if (process.env.PLUGIN_DOWNLOAD_URL) m.download_url = process.env.PLUGIN_DOWNLOAD_URL
+    if (new URL(env.PUBLIC_BASE_URL).hostname === 'wpagentra.nabuxai.com') return 'wpagentra-connector'
+  } catch { /* legacy deployment */ }
+  return 'digiwp-ai-bridge'
+}
+function serveManifest(slug, res) {
+  try {
+    const [filename, override] = manifests[slug]
+    const m = JSON.parse(readFileSync(join(manifestDir, filename), 'utf8'))
+    if (m.slug !== slug) throw new Error('incorrect manifest slug')
+    if (process.env[override]) m.download_url = process.env[override]
+    const url = new URL(m.download_url)
+    if (url.protocol !== 'https:' || !url.pathname.endsWith('/' + slug + '.zip')) throw new Error('incorrect archive')
     res.json(m)
   } catch {
     res.status(404).json({ message: 'plugin manifest not available' })
   }
-})
+}
+router.get('/plugin/manifest', (_req, res) => serveManifest(defaultManifestSlug(), res))
+router.get('/plugin/manifest/wpagentra-connector', (_req, res) => serveManifest('wpagentra-connector', res))
+router.get('/plugin/manifest/digiwp-ai-bridge', (_req, res) => serveManifest('digiwp-ai-bridge', res))
 
 // Central shell bank (public). The connector's security_scan pulls this and
 // applies it locally, so adding a signature here instantly upgrades detection

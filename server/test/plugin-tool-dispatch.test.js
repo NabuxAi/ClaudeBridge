@@ -18,9 +18,9 @@ import { dirname, join } from 'node:path'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const sources = [
-  'wp-claude-bridge.php',
+  'wp-agentra.php',
   'dist/digiwp-ai-bridge/digiwp-ai-bridge.php',
-  'dist/digi-ai-bridge/digi-ai-bridge.php',
+  'dist/wpagentra-connector/wpagentra-connector.php',
 ]
 
 /**
@@ -101,7 +101,7 @@ test('the dispatcher hands noargs ops an empty array, not nothing', () => {
   // The class fix. Calling with nothing is what turned a declared parameter
   // into an uncatchable fatal; PHP ignores surplus arguments to a user
   // function, so an empty array is safe for ops that take none.
-  const src = readFileSync(join(root, 'wp-claude-bridge.php'), 'utf8')
+  const src = readFileSync(join(root, 'wp-agentra.php'), 'utf8')
   const dispatch = /function cb_run_tool_dispatch[\s\S]*?\n}/.exec(src)
   assert.ok(dispatch, 'cb_run_tool_dispatch is missing')
   assert.match(dispatch[0], /call_user_func\(\s*\$t\['op'\],\s*array\(\)\s*\)/)

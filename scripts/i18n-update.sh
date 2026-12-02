@@ -2,7 +2,7 @@
 # ============================================================
 # Regenerate the plugin's translation template and refresh every catalog.
 #
-#   languages/wp-claude-bridge.pot        <- extracted from wp-claude-bridge.php
+#   languages/wp-claude-bridge.pot        <- extracted from wp-agentra.php
 #   languages/wp-claude-bridge-<loc>.po   <- msgmerge'd against the new template
 #   languages/wp-claude-bridge-<loc>.mo   <- compiled, committed next to the .po
 #
@@ -19,7 +19,7 @@
 # ============================================================
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SRC="$ROOT/wp-claude-bridge.php"
+SRC="$ROOT/wp-agentra.php"
 LANG_DIR="$ROOT/languages"
 DOMAIN="wp-claude-bridge"
 VER=$(grep -oE "CB_VERSION', '[0-9.]+'" "$SRC" | grep -oE "[0-9]+\.[0-9]+\.[0-9]+" | head -1)

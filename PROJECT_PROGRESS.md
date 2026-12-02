@@ -1,4 +1,4 @@
-# WP Claude Bridge — progress
+# WP Agentra — progress
 
 Last updated 2026-11-30 (0.15.0). Companion to [`PRODUCT_SPEC.md`](PRODUCT_SPEC.md).
 
@@ -498,11 +498,11 @@ your call, not one to make on your behalf.
 ### The demo WordPress had never had the plugin
 
 The demo site received the connector as a bind mount of
-`./wp-claude-bridge.php`. That path resolves relative to wherever compose runs
+`./wp-agentra.php`. That path resolves relative to wherever compose runs
 — a checkout locally, and Coolify's application directory in production, which
 holds the rendered compose file and nothing else. Docker does not treat a
 missing bind source as an error; it creates it, as a **directory**. So the
-plugins folder contained a directory named `wp-claude-bridge.php`, WordPress
+plugins folder contained a directory named `wp-agentra.php`, WordPress
 loaded nothing, and neither side logged anything.
 
 "A real WordPress site to pair with the hub" is the entire purpose of that
@@ -1035,7 +1035,7 @@ answers:
 
 ```
 account30t.com   installed as digiwp-ai-bridge/digiwp-ai-bridge.php   (matches the zip)
-demo.digiwp      installed as wp-claude-bridge/wp-claude-bridge.php
+demo.digiwp      installed as wp-claude-bridge/wp-agentra.php
 ```
 
 So the install folder matches the published zip's top folder — no mismatch — and
@@ -1611,7 +1611,7 @@ The six items from `AGENTS.md` Sprint 0 are done.
 
 ### Tests
 
-- `php -l wp-claude-bridge.php` passes.
+- `php -l wp-agentra.php` passes.
 - `bash scripts/build-digiwp-ai-bridge.sh && bash scripts/build-wporg-bridge.sh`
   produce valid builds.
 - Server suite: **287 pass, none skipped**, against a throwaway PostgreSQL.
